@@ -1,810 +1,328 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-/* font */
-@import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/montserrat";
-@import "@fontsource-variable/geist";
-/* 手写体（移植自 Gloss：Caveat，latin 子集） */
 @import "@fontsource-variable/caveat";
-/* 中文字体：思源黑体 Noto Sans SC（自托管 woff2，全平台统一，免费商用） */
-@import "@fontsource-variable/noto-sans-sc";
-/* 中文字体（圆黑体）：寒蝉圆黑体 ChillRoundGothic（自托管 unicode-range 分块，SIL OFL-1.1）
-   —— 全站中文使用（见 --font-sans 首位）；分块只含 CJK，拉丁字母/数字不受影响 */
-@import "./chillroundgothic.css";
-/* 页头导航字体：Manrope（与参考站 astro-template-blog-folio 导航同款，自托管） */
-@import "@fontsource-variable/manrope";
-/* 首页三处衬线字：Cormorant Garamond（与参考站 detour 的文章标题同款，自托管） */
-@import "@fontsource-variable/cormorant-garamond";
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/source-sans-3";
 
-@custom-variant dark (&:is(.dark *));
-
+/* Monochrome: ink on white, greys between, and no other colour. The accent
+   is the ink itself, so ticks, links and buttons are black (white in the
+   dark). */
 :root {
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  color-scheme: light;
+  --font-inter-tight: "Inter Tight Variable", system-ui, sans-serif;
+  --font-source-sans: "Source Sans 3 Variable", system-ui, sans-serif;
+  --paper: #ffffff;
+  --ink: #0d0d0d;
+  --muted: #5f5f5f;
+  --faint: #8f8f8f;
+  --guide: #e6e6e6;
+  /* The page's grid lines, quieter than other rules: translucent ink, so
+     they read the same on the paper and on tinted bands. */
+  --grid: rgb(0 0 0 / 0.07);
+  /* Dashes lose half their ink to the gaps, so they get more. */
+  --grid-dash: rgb(0 0 0 / 0.1);
+  --accent: var(--ink);
+  --accent-strong: #333333;
+  --on-accent: #ffffff;
+  --band: #f4f4f4;
+  /* A selected or hovered row on a card, and a card's footer. */
+  --selected: #f6f6f6;
+  /* The outline of a floating panel: translucent, so it stays a fine line
+     over the page and over a photo behind it. */
+  --panel-edge: var(--grid);
+  --card: #ffffff;
+  /* The ring around a photograph: neutral, so it never tints the edge. */
+  --ring: oklch(0 0 0 / 0.06);
+
+  /* The typographic covers, one grey each. */
+  --buildings: #161616;
+  --drawing: #3a3a3a;
+  --materials: #262626;
+  --studio: #4d4d4d;
+
+  /* Headings in --display; long reading in --text; the interface and logo in
+     --sans. All sans-serif. */
+  --display: var(--font-inter-tight);
+  --text: var(--font-source-sans);
+  --sans: var(--font-source-sans);
+  --gutter: 16px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-    }
+/* 暗色：① 系统偏好（未手动选择时）② data-theme="dark"（手动切换） */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0b0b0b;
+    --ink: #f2f2f2;
+    --muted: #a3a3a3;
+    --faint: #767676;
+    --guide: #262626;
+    --grid: rgb(255 255 255 / 0.045);
+    --grid-dash: rgb(255 255 255 / 0.065);
+    --accent-strong: #d4d4d4;
+    --on-accent: #0b0b0b;
+    --band: #141414;
+    --selected: #1f1f1f;
+    --panel-edge: oklch(1 0 0 / 0.1);
+    --card: #161616;
+    --ring: oklch(1 0 0 / 0.06);
+  }
 }
 
-/* ! BASE STYLES */
-@layer base {
-    /* defaults */
-    * {
-        @apply border-border outline-ring/50;
-    }
-    body {
-        @apply bg-background overflow-y-scroll scroll-smooth font-sans antialiased text-foreground;
-    }
-    main {
-        @apply selection:bg-secondary-foreground selection:text-secondary relative z-10 min-h-screen bg-background;
-    }
-    hr {
-        @apply border-ring m-13 my-18 opacity-60;
-    }
-
-    /* utility */
-    .animation {
-        @apply transition-all duration-150 ease-in-out;
-    }
-
-    /* 首页简介标题手写体（Eddy 指定栈；未安装 Lucida Handwriting 的环境回落 Times New Roman 衬线体） */
-    .intro-handwriting {
-        font-family: "Lucida Handwriting", "Times New Roman", Georgia, Times, sans-serif;
-    }
-
-    /* 页头导航（面包屑）字体 —— 对齐参考站 astro-template-blog-folio 的导航：Manrope。
-       只负责字体族（可继承）；字号/字重/字距/大写改由组件上的 Tailwind 工具类给出
-       —— 因为 shadcn 的 BreadcrumbList 硬编码了 text-sm，写在 @layer 里的规则会输给工具类，
-       走 twMerge 合并（text-[0.72rem] 替换 text-sm）才是层级安全的正解。 */
-    .nav-breadcrumb {
-        font-family: "Manrope Variable", "Noto Sans SC Variable", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
-    }
-
-    /* 首页三处衬线字（Shenzhen, China / Thoughts I've had for a while / Places I've been to and seen）
-       —— 对齐参考站 detour.xocoweb.workers.dev 的**文章标题**字体：Cormorant Garamond。
-       fontsource 变量版注册的家族名是 "Cormorant Garamond Variable"（包内 index.css 为准），
-       后面接 "Cormorant Garamond" 兜底（若哪天改用非变量版）。 */
-    .cormorant-serif {
-        font-family: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, "Times New Roman", serif;
-    }
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #0b0b0b;
+    --ink: #f2f2f2;
+    --muted: #a3a3a3;
+    --faint: #767676;
+    --guide: #262626;
+    --grid: rgb(255 255 255 / 0.045);
+    --grid-dash: rgb(255 255 255 / 0.065);
+    --accent-strong: #d4d4d4;
+    --on-accent: #0b0b0b;
+    --band: #141414;
+    --selected: #1f1f1f;
+    --panel-edge: oklch(1 0 0 / 0.1);
+    --card: #161616;
+    --ring: oklch(1 0 0 / 0.06);
 }
 
-/* ! SHADCN */
-@theme inline {
-    /* font */
-    --font-heading: var(--font-sans);
-    /* --font-mono: "JetBrains Mono Variable", monospace; */
-    /* 代码块/技术元素保持等宽；中文回落思源黑体 */
-    --font-mono: "Geist Mono Variable", "Noto Sans SC Variable", monospace;
-    /* 整站正文/标题：**寒蝉圆黑体 ChillRoundGothic**（自托管，SIL OFL 开源可商用）
-       —— 设计同源「思源黑体 → 圆角化」，作为参考站「造字工房悦圆」的**免费等价替代**
-          （参考站真实字体文件为 RTWS YueRoundedGothic **Demo 试用版**，© 造字工房、不可商用 ✗）
-       含 regular 151 块 + bold 154 块 → 标题 600 有**真 Bold**（非合成）；加载失败回落思源/苹方/雅黑 */
-    --font-sans: "ChillRoundGothic", "Noto Sans SC Variable", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-
-    /* color */
-    /* 全站超链接色：薄荷绿 #58B798（浅色 / 深色同色），由 --link-hover 切换 */
-    --color-link: var(--link-hover);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-
-    /* radius */
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+* {
+  box-sizing: border-box;
 }
 
-:root {
-    /* 全站超链接：薄荷绿 #58B798（取自用户参考截图，实测主色 rgb(88,183,152)） */
-    --link-hover: #58b798;
-    /* 站名前双色短线的强调段：保持原来的蓝（与链接的青绿分开控制） */
-    --mark-accent: #3f63e0;
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.141 0.005 285.823);
-    --foregrounds: #00000;
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.141 0.005 285.823);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.141 0.005 285.823);
-    --primary: oklch(0.21 0.006 285.885);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.967 0.001 286.375);
-    --muted-foreground: oklch(0.552 0.016 285.938);
-    /* 文章页（.prose 正文 / 标题）文字色：对齐参考站 Kanade-Astro 的 --text = #4c4551（2026-10-02）
-       —— 带柔和紫调的中灰；标题与正文同色（与该站一致） */
-    --prose-fg: #4c4551;
-    --prose-heading-fg: #4c4551;
-    /* 文章页【副标题 + 正文】字体：对齐参考站（搜狐）—— **系统字体栈**（该站 @font-face 数为 0）
-       —— Windows 中文=微软雅黑 / 拉丁=Arial；Apple 走苹方。标题仍保持圆黑体（Eddy 只要求副标题与正文） */
-    --article-text-font: "PingFang SC", Arial, "Microsoft YaHei", "微软雅黑", SimSun, "宋体", sans-serif;
-    --accent: oklch(0.967 0.001 286.375);
-    --accent-foreground: oklch(0.21 0.006 285.885);
-    /* --accent-foreground: oklch(0.577 0.245 27.325); */
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.92 0.004 286.32);
-    --input: oklch(0.92 0.004 286.32);
-    --ring: oklch(0.705 0.015 286.067);
-    --chart-1: oklch(0.871 0.006 286.286);
-    --chart-2: oklch(0.552 0.016 285.938);
-    --chart-3: oklch(0.442 0.017 285.786);
-    --chart-4: oklch(0.37 0.013 285.805);
-    --chart-5: oklch(0.274 0.006 286.033);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.141 0.005 285.823);
-    --sidebar-primary: oklch(0.21 0.006 285.885);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.967 0.001 286.375);
-    --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-    --sidebar-border: oklch(0.92 0.004 286.32);
-    --sidebar-ring: oklch(0.705 0.015 286.067);
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-.dark {
-    /*--background: oklch(0.141 0.005 285.823);*/
-    /* 深色底上 #58B798 对比度 7.25:1，直接用原色 */
-    --link-hover: #58b798;
-    --mark-accent: #5e7eff;
-    --background: oklch(0.182 0 0);
-    --foreground: oklch(0.985 0 0);
-    --foregrounds: #fffff;
-    --card: oklch(0.21 0.006 285.885);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.21 0.006 285.885);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.92 0.004 286.32);
-    --primary-foreground: oklch(0.21 0.006 285.885);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.274 0.006 286.033);
-    --muted-foreground: oklch(0.705 0.015 286.067);
-    /* 深色模式下的文章文字色：不刺眼的柔和浅灰（2026-10-02） */
-    --prose-fg: oklch(0.8 0.005 285.885);
-    --prose-heading-fg: oklch(0.88 0.004 285.885);
-    --accent: oklch(0.274 0.006 286.033);
-    --accent-foreground: oklch(0.985 0 0);
-    /* --accent-foreground: oklch(0.704 0.191 22.216); */
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.552 0.016 285.938);
-    --chart-1: oklch(0.871 0.006 286.286);
-    --chart-2: oklch(0.552 0.016 285.938);
-    --chart-3: oklch(0.442 0.017 285.786);
-    --chart-4: oklch(0.37 0.013 285.805);
-    --chart-5: oklch(0.274 0.006 286.033);
-    --sidebar: oklch(0.21 0.006 285.885);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.274 0.006 286.033);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.552 0.016 285.938);
+html {
+  /* A full-bleed band is 100vw wide, which includes a classic scrollbar. */
+  overflow-x: clip;
 }
 
-/* * SHIKI CODE BLOCKS - DARK MODE */
-.dark .astro-code,
-.dark .astro-code span {
-    color: var(--shiki-dark) !important;
-    background-color: var(--shiki-dark-bg) !important;
+body {
+  margin: 0;
+  min-height: 100vh;
 }
 
-/* * PAGEFIND SEARCH */
-:root {
-    --pf-text: var(--foreground);
-    --pf-text-secondary: var(--muted-foreground);
-    --pf-text-muted: var(--muted-foreground);
-    --pf-background: var(--background);
-    --pf-border: var(--border);
-    --pf-border-focus: var(--ring);
-    --pf-skeleton: var(--muted);
-    --pf-skeleton-shine: var(--accent);
-    --pf-hover: var(--muted);
-    --pf-mark: var(--foreground);
-    --pf-scroll-shadow: rgba(0, 0, 0, 0.08);
-    --pf-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
-    --pf-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
-    --pf-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.2);
-    --pf-outline-focus: var(--ring);
-    --pf-font: "Noto Sans SC Variable", "Microsoft YaHei", "PingFang SC", "Geist Variable", sans-serif;
-    --pf-input-height: 40px;
-    --pf-input-font-size: 16px;
-    --pf-border-radius: 0.375rem;
-    --pf-modal-backdrop: rgba(0, 0, 0, 0.5);
-    --pf-modal-max-width: 560px;
+[hidden] {
+  display: none !important;
 }
 
-/* 搜索对话框：头部放大镜图标 / 底部快捷键提示条 / 右下状态提示（自定义结构见 SearchModal.astro）
-   注意：pagefind 自带样式用 :is(*, #\#) 三层 ID 提权，普通类选择器压不过，故此处加 !important 兜底。 */
-pagefind-modal .pf-modal-header-content {
-    display: flex !important;
-    align-items: center !important;
-    gap: 0.5rem !important;
-}
-pagefind-modal pagefind-input {
-    display: block !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-}
-pagefind-modal .pf-input-wrapper {
-    display: flex !important;
-    align-items: center !important;
-    flex: 1 1 auto !important;
-    border: none !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
-}
-pagefind-modal .pf-input {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    border: none !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
-    outline: none !important;
-}
-pagefind-modal .pf-modal-close {
-    display: inline-flex !important;
-}
-pagefind-modal .pf-search-icon {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex: 0 0 auto !important;
-    color: var(--pf-text-muted) !important;
-}
-pagefind-modal .pf-modal-footer {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 1rem !important;
-}
-pagefind-modal .pf-hint-bar {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 1.25rem !important;
-    color: var(--pf-text-muted) !important;
-    font-size: 13px !important;
-}
-pagefind-modal .pf-hint-bar .pf-keyboard-hint {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 0.25rem !important;
-    white-space: nowrap !important;
-}
-pagefind-modal .pf-hint-bar .pf-keyboard-key {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-width: 1.5rem !important;
-    height: 1.5rem !important;
-    padding: 0 0.3rem !important;
-    border: 1px solid var(--pf-border) !important;
-    border-radius: 0.3rem !important;
-    background-color: var(--pf-hover) !important;
-    font-family: inherit !important;
-    font-size: 12px !important;
-    line-height: 1 !important;
-    color: var(--pf-text-secondary) !important;
-}
-pagefind-modal .pf-modal-footer pagefind-summary {
-    margin-left: auto !important;
-}
-pagefind-modal .pf-summary {
-    color: var(--pf-text-muted) !important;
-    font-size: 13px !important;
-}
-@media (max-width: 640px) {
-    pagefind-modal .pf-hint-bar {
-        display: none !important;
-    }
+a {
+  color: inherit;
 }
 
-.dark {
-    --pf-text: var(--foreground);
-    --pf-text-secondary: var(--muted-foreground);
-    --pf-text-muted: var(--muted-foreground);
-    --pf-background: var(--background);
-    --pf-border: var(--border);
-    --pf-border-focus: var(--ring);
-    --pf-skeleton: var(--muted);
-    --pf-skeleton-shine: var(--accent);
-    --pf-hover: var(--muted);
-    --pf-mark: var(--foreground);
-    --pf-scroll-shadow: rgba(255, 255, 255, 0.08);
-    --pf-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-    --pf-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-    --pf-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
-    --pf-outline-focus: var(--ring);
-    --pf-modal-backdrop: rgba(0, 0, 0, 0.7);
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
-/* * SCROLLBAR STYLING */
-@layer base {
-    ::-webkit-scrollbar {
-        width: 0px;
-    }
-    ::-webkit-scrollbar-track {
-        background-color: transparent;
-    }
+/* The page: a four-column grid whose guides run the full height, dashed
+   inside and solid at the edges. */
+.frame {
+  position: relative;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
-/* * SOCIAL BUTTONS（圆钮 + 悬停三件套：边框染色 / 图标变色 / 上浮 2px） */
-.social-btn {
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--border);
-    border-radius: 9999px;
-    color: var(--muted-foreground);
-    opacity: 1;
-    transition:
-        border-color 0.28s var(--ease-out),
-        color 0.28s var(--ease-out),
-        transform 0.28s var(--ease-out),
-        opacity 0.28s var(--ease-out);
-}
-.social-btn:hover,
-.social-btn:focus-visible {
-    border-color: color-mix(in srgb, var(--link-hover) 45%, var(--border));
-    color: var(--link-hover);
-    transform: translateY(-2px);
+.guides {
+  position: absolute;
+  inset: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  pointer-events: none;
+  z-index: -1;
 }
 
-/* 主题切换：圆形扩散（移植自 kannansuresh/chirping-astro）
-   View Transitions API：以光标为圆心做 clip-path: circle() 扩散/内收。
-   ⚠ 本站有 Astro ClientRouter，故所有规则都以 html[data-theme-anim] 为作用域，
-     避免影响页面跳转的默认淡入淡出。 */
-@supports (view-transition-name: root) {
-    html[data-theme-anim]::view-transition-old(root),
-    html[data-theme-anim]::view-transition-new(root) {
-        /* !important：压过 Astro ClientRouter 自带的 astroFadeIn/Out */
-        animation: none !important;
-        mix-blend-mode: normal !important;
-    }
-    html[data-theme-anim="to-dark"]::view-transition-old(root) { z-index: 1; }
-    html[data-theme-anim="to-dark"]::view-transition-new(root) {
-        z-index: 2;
-        animation: theme-reveal 520ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
-    }
-    html[data-theme-anim="to-light"]::view-transition-old(root) {
-        z-index: 2;
-        animation: theme-conceal 520ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
-    }
-    html[data-theme-anim="to-light"]::view-transition-new(root) { z-index: 1; }
-}
-@keyframes theme-reveal {
-    from { clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%)); }
-    to { clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%)); }
-}
-@keyframes theme-conceal {
-    from { clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%)); }
-    to { clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%)); }
-}
-@media (prefers-reduced-motion: reduce) {
-    html[data-theme-anim]::view-transition-old(root),
-    html[data-theme-anim]::view-transition-new(root) { animation: none !important; }
+.guides span {
+  border-left: 1px dashed var(--grid-dash);
 }
 
-/* 顶部导航下划线（移植自 jtfox.dev 的 .hover-underline）：
-   悬停时下划线从左侧生长（scaleX 0→1，origin left，2px 高，150ms cubic-bezier(.4,0,.2,1)），
-   当前页常驻下划线。原「浅灰药丸」底块已移除。 */
-.nav-breadcrumb .nav-items [data-slot="breadcrumb-link"],
-.nav-breadcrumb .nav-items [data-slot="breadcrumb-page"] {
-    position: relative;
-    /* 内边距保留（左右 6px、上下 2px），下划线按文字宽度内缩 6px */
-    padding: 2px 6px;
-    border-radius: 0;
-    background-color: transparent;
-    transition: color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+.guides span:first-child {
+  border-left: 1px solid var(--grid);
 }
 
-/* 下划线本体 */
-.nav-breadcrumb .nav-items [data-slot="breadcrumb-link"]::after,
-.nav-breadcrumb .nav-items [data-slot="breadcrumb-page"]::after {
-    content: "";
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    bottom: -1.5px;
-    height: 2px;
-    background-color: var(--link-hover);   /* 青绿 #58B798（与全站链接同色） */
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+.guides span:last-child {
+  border-right: 1px solid var(--grid);
 }
 
-/* 悬停：文字变深 + 下划线从左生长 */
-.nav-breadcrumb .nav-items [data-slot="breadcrumb-link"]:hover {
-    color: var(--foreground);
-}
-.nav-breadcrumb .nav-items [data-slot="breadcrumb-link"]:hover::after {
-    transform: scaleX(1);
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
 }
 
-/* 当前页：不再常驻下划线（按要求改为「仅悬停出现」），文字加深以示区分 */
-.nav-breadcrumb .nav-items [data-slot="breadcrumb-page"] {
-    color: var(--foreground);
-}
-.nav-breadcrumb .nav-items [data-slot="breadcrumb-page"]::after {
-    transform: scaleX(0);
+.grid > * {
+  padding: 0 var(--gutter);
+  min-width: 0;
 }
 
-/* 键盘可达性：焦点态同样显示下划线 */
-.nav-breadcrumb .nav-items [data-slot="breadcrumb-link"]:focus-visible::after {
-    transform: scaleX(1);
+/* A label with the accent tick centred on its column's guide line. A grid
+   column's padding box starts at the guide; `.tick-inset` is for a tick
+   nested inside a padded column. */
+.tick {
+  position: relative;
+  font-size: 0.95rem;
+  color: var(--muted);
+  --tick-offset: 0px;
 }
 
-/* 图标圆底（首页头像羽毛 / Travel 相机 / Blog 钢笔）：
-   圆底本身保持不动不变；悬停时仅其中的图标「变色 + 上移 2px」，
-   与 .social-btn 的悬停语言一致 */
-.badge-icon {
-    display: inline-block;
-    transition: transform 0.28s var(--ease-out), color 0.28s var(--ease-out);
-}
-.icon-badge:hover .badge-icon,
-.icon-badge:focus-visible .badge-icon,
-.badge-icon:hover {
-    /* 悬停保持白色：圆底是蓝色渐变，变色反而看不清符号；
-       只保留上移 2px 作为反馈 */
-    color: #ffffff;
-    transform: translateY(-2px);
+.tick-inset {
+  --tick-offset: var(--gutter);
 }
 
+.tick::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--tick-offset) - 0.5px);
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 2px;
+  background: var(--accent);
+}
 
-/* ============================================================
-   主题风格切换开关（滑动式）—— 版式对齐参考站 chopstack.com
-   结构：button.theme-switch > span.theme-switch__knob > 太阳/月亮 svg
-   尺寸：2026-09-26 曾缩到 40×22，同日 Eddy 要求改回 **44×24（参考站原值）**
-        各值推导：圆钮 = 高 − 2×边框(1px) − 2×内边距(2px) = 24−6 = 18.4px
-                  位移 = 宽 − 2×内边距(4) − 2×边框(2) − 圆钮(18.4) = 19.2px
-                  图标 = 圆钮 × 60% ≈ 11.03px（参考站 11.2px，差 1.4%）
-   配色全部走本站现有 token（--border/--muted/--background/--muted-foreground），
-   因此亮/暗两态自动跟随，无需额外写 .dark 配色。
-   ============================================================ */
-.theme-switch {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    width: 2.75rem;      /* 44px（参考站原值）*/
-    height: 1.5rem;      /* 24px（参考站原值）*/
-    padding: 0.125rem;   /* 2px */
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--muted);
-    cursor: pointer;
-    transition:
-        background-color 0.28s var(--ease-out),
-        border-color 0.28s var(--ease-out);
+a.category:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
-.theme-switch:focus-visible {
-    outline: 2px solid var(--link-hover, currentColor);
-    outline-offset: 2px;
+
+.category {
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  font-size: 1.1rem;
+  text-decoration: none;
 }
-.theme-switch__knob {
-    display: grid;
-    place-items: center;
-    width: 1.15rem;      /* 18.4px = 高 − 边框 − 内边距 */
-    height: 1.15rem;
-    border-radius: 50%;
-    background: var(--background);
-    color: var(--muted-foreground);   /* 图标浅灰（Eddy 指定）*/
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-    transform: translateX(0);
-    transition: transform 0.32s var(--ease-out);
+
+.text {
+  font-family: var(--text);
 }
-.dark .theme-switch__knob {
-    transform: translateX(1.2rem);   /* 19.2px */
+
+.display {
+  font-family: var(--display);
+  /* Headings are tracked tighter, and browsers drop ligatures from text with
+     letter-spacing; ask for them explicitly. */
+  font-feature-settings: "liga" 1;
 }
-.theme-switch__knob svg {
-    width: 60%;          /* ≈11.03px，沿用参考站 图标/圆钮 ≈ 60% 的比例 */
-    height: 60%;
+
+/* Photographs keep their own colour (no greyscale). A faint hairline ring stays,
+   so a pale edge still meets the paper. A linked photograph fades a little on
+   hover or focus instead. */
+main img,
+.results img {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
 }
-.theme-icon-moon,
-.dark .theme-icon-sun {
+main a img {
+  transition: opacity 0.15s ease-out;
+}
+@media (hover: hover) {
+  main a:hover img {
+    opacity: 0.85;
+  }
+}
+main a:focus-visible img {
+  opacity: 0.85;
+}
+
+/* Two halves on phones: the solid edges and one dashed line in the middle,
+   which two-up content (a project's facts) hangs on. */
+@media (max-width: 860px) {
+  .guides {
+    grid-template-columns: 1fr 1fr;
+  }
+  .guides span:nth-child(n + 3) {
     display: none;
-}
-.dark .theme-icon-moon {
-    display: block;
-}
-
-
-/* ============================================================
-   列表页筛选/排序工具栏（4 个图标按钮：筛选 / 升序 / 降序 / 重置）
-   悬停效果对齐首页简介卡的社交图标 .social-btn：
-     边框染绿（--link-hover 与 --border 45% 混合）+ 图标变绿 + 上移 2px
-   注：故意不改“背景填充” —— shadcn Button 的 hover 底色同时承担
-       “升序/降序/筛选 选中态”的视觉区分，去掉会让选中态在悬停瞬间消失。
-   ============================================================ */
-.filter-icon-btn {
-    transition:
-        border-color 0.28s var(--ease-out),
-        color 0.28s var(--ease-out),
-        transform 0.28s var(--ease-out);
-}
-.filter-icon-btn:hover,
-.filter-icon-btn:focus-visible {
-    border-color: color-mix(in srgb, var(--link-hover) 45%, var(--border));
-    transform: translateY(-2px);
-}
-.filter-icon-btn:hover svg,
-.filter-icon-btn:focus-visible svg {
-    fill: var(--link-hover);
+  }
+  .guides span:nth-child(2) {
+    border-right: 1px solid var(--grid);
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .grid > * {
+    grid-column: 1 / -1 !important;
+  }
 }
 
-    /* 首页简介卡站名 —— 对齐 chopstack.com 站名效果：
-       几何等宽粗体（Geist Mono，站内已有）+ 负字距 + 单行 + 蓝色下划线 + 蓝色强调字母 */
-    /* 同款字体效果：站名（.intro-wordmark）与列表页大标题（.intro-heading）共用 */
-    .intro-wordmark,
-    .intro-heading {
-        color: var(--prose-heading-fg); /* 站内标题色 #4c4551（深色模式随变量自适应）*/
-    }
-    .intro-wordmark {
-        /* 站名字体：JetBrains Mono（参考站 multiterm 的字体，站内已装 @fontsource-variable/jetbrains-mono）*/
-        font-family: "JetBrains Mono Variable", var(--font-mono);
-        font-weight: 420;
-        letter-spacing: normal; /* Eddy 指定 */
-        display: inline-flex;
-        flex-direction: row; /* 一行显示 */
-        align-items: baseline;
-        line-height: 1;
-    }
-    .intro-heading {
-        font-family: "Montserrat Variable", var(--font-mono); /* 回滚：Montserrat */
-        font-weight: 450;
-        letter-spacing: -0.68px; /* 回滚 */
-        line-height: 1.15;
-    }
-    /* 羽毛笔图标：照搬 willimt/astro-theme-ink 的手法
-       （空元素 + mask 遮罩 + background-color:currentColor + width/height:1.11em）
-       通用类 .icon-feather 供多处复用；站名与头像圆底各自在其外层设字号/颜色 */
-    /* lucide camera（Travel 列表页头）：与羽毛笔同一套 mask 手法
-       （mask 遮罩 + background-color:currentColor + width/height:1.11em）*/
-    .icon-camera {
-        --icon-camera: url("data:image/svg+xml;utf8,<svg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'><path d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z'/><circle cx='12' cy='13' r='3'/></g></svg>");
-        -webkit-mask: var(--icon-camera) no-repeat;
-        mask: var(--icon-camera) no-repeat;
-        -webkit-mask-size: 100% 100%;
-        mask-size: 100% 100%;
-        background-color: currentColor;
-        width: 1.11em;
-        height: 1.11em;
-        display: inline-block;
-        flex: none;
-    }
 
-    /* lucide pen（Blog 列表页头）：与羽毛笔/相机同一套 mask 手法 */
-    .icon-pen {
-        --icon-pen: url("data:image/svg+xml;utf8,<svg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/></svg>");
-        -webkit-mask: var(--icon-pen) no-repeat;
-        mask: var(--icon-pen) no-repeat;
-        -webkit-mask-size: 100% 100%;
-        mask-size: 100% 100%;
-        background-color: currentColor;
-        width: 1.11em;
-        height: 1.11em;
-        display: inline-block;
-        flex: none;
-    }
+/* === 文章图片灯箱（参考 astro-tone 的 dialog.lightbox）================ */
+.lb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;      /* 图片在上、图注紧贴其下 */
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 24px;
+  background: rgb(6 6 6 / 0.84);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.22s ease-out;
+}
+.lb-overlay[data-open="true"] { opacity: 1; }
 
-    .icon-feather {
-        --icon-feather: url("data:image/svg+xml;utf8,<svg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49zM16 8L2 22m15.488-7H9'/></svg>");
-        -webkit-mask: var(--icon-feather) no-repeat;
-        mask: var(--icon-feather) no-repeat;
-        -webkit-mask-size: 100% 100%;
-        mask-size: 100% 100%;
-        background-color: currentColor;
-        width: 1.11em;
-        height: 1.11em;
-        display: inline-block;
-        flex: none;
-    }
-    .intro-wordmark .wm-line,
-    .intro-heading .wm-line {
-        display: block;
-    }
-    /* 渐变文字（对齐 igagansingh.com/astro-wanderer 的 .accent）：
-       linear-gradient(120deg, #2563eb, #0891b2) + background-clip:text + 文字填充透明 */
-    /* 双色下划线标记（移植自 kokitree/Inkline 的 .mark）：
-       灰色轨道 24 单位 + 强调色覆盖 15 单位（62.5%），圆头 */
-    .intro-wordmark .wm-mark,
-    .intro-heading .wm-mark {
-        display: inline-block;
-        width: 1.3em;
-        height: 0.85em;
-        margin-right: 0.28em;
-        /* 靠下显示：用 transform 位移而非 vertical-align，避免撑高行盒影响卡片高度 */
-        vertical-align: -0.05em;
-        transform: translateY(0.22em);
-        flex: none;
-        overflow: visible;
-    }
+.lb-panel {
+  position: relative;
+  max-width: min(1160px, 92vw);
+  max-height: 82vh;
+  border-radius: 20px;
+  overflow: hidden;
+  transform: scale(0.96);
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 30px 80px -24px rgb(0 0 0 / 0.75);
+  background: #111;
+}
+.lb-overlay[data-open="true"] .lb-panel { transform: scale(1); }
 
-    .intro-wordmark .wm-grad,
-    .intro-heading .wm-grad,
-    .intro-tab-grad {
-        background-image: linear-gradient(120deg, #2563eb, #0891b2);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        color: #2563eb; /* 降级色：不支持 background-clip:text 时显示蓝 */
-    }
-    /* 详情页标签：未选中 = 站名同款渐变（见上 .intro-tab-grad），选中 = 还原纯色 */
-    #dt-intro:checked ~ label[for="dt-intro"],
-    #dt-capabilities:checked ~ label[for="dt-capabilities"],
-    #dt-architecture:checked ~ label[for="dt-architecture"] {
-        background-image: none;
-        -webkit-background-clip: border-box;
-        background-clip: border-box;
-        -webkit-text-fill-color: currentColor;
-        color: var(--foreground); /* 选中态回到深色字（覆盖渐变规则的降级蓝）*/
-    }
-    .dark .intro-wordmark .wm-grad,
-    .dark .intro-heading .wm-grad,
-    .dark .intro-tab-grad {
-        background-image: linear-gradient(120deg, #60a5fa, #22d3ee); /* 深色模式提亮，保持可读 */
-        color: #60a5fa;
-    }
-
-    /* 图片切换弹入动画（对齐参考站 carousel-pop）*/
-    @keyframes carousel-pop {
-        from { transform: scale(0.96); opacity: 0.65; }
-        to   { transform: scale(1);    opacity: 1; }
-    }
-    .carousel-pop {
-        animation: carousel-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-/* === 防剧透：||模糊|| / |||黑条||| =============================== */
-.blur-wrapper {
-    display: inline-block;
-    cursor: pointer;
-    border-radius: 6px;
-}
-.blur-content {
-    border-radius: 6px;
-    transition: filter 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-        background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
-}
-.blur-wrapper[data-mode="blur"][data-hidden="true"] .blur-content {
-    filter: blur(7px);
-}
-.blur-wrapper[data-mode="blackout"] .blur-content {
-    padding: 0 0.12em;
-}
-.blur-wrapper[data-mode="blackout"][data-hidden="true"] .blur-content {
-    background-color: var(--foreground);
-    color: var(--foreground);
-    user-select: none;
-}
-.blur-wrapper:focus-visible {
-    outline: 2px solid var(--link-hover);
-    outline-offset: 3px;
+.lb-panel img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(1160px, 92vw);
+  max-height: 82vh;
+  border: 0;
+  border-radius: 20px;
 }
 
-/* === 图片放大层级（medium-zoom 1.1 自体不带 z-index，会被页头/遮罩盖住） == */
-.medium-zoom-overlay {
-    z-index: 9998 !important;
+.lb-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  background: rgb(0 0 0 / 0.42);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.18s ease-out, border-color 0.18s ease-out;
 }
-.medium-zoom-image--opened {
-    z-index: 9999 !important;
-    border-radius: 12px;
-}
-
-/* === 主题切换：参考 grimorio 的纯图标按钮（浅色太阳 / 深色月亮）===
-   24×24 与搜索按钮同高 · 圆角 6px · 悬停仅描边与字色变化，无底块 */
-.theme-icon-btn {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background-color: transparent;
-    color: var(--muted-foreground);
-    cursor: pointer;
-    transition: color 0.18s var(--ease-out), border-color 0.18s var(--ease-out);
-}
-.theme-icon-btn:hover,
-.theme-icon-btn:focus-visible {
-    color: var(--foreground);
-    border-color: var(--border);
-    outline: none;
-}
-.theme-icon-btn svg {
-    display: block;
-    width: 15px;
-    height: 15px;
+.lb-close:hover {
+  background: rgb(0 0 0 / 0.65);
+  border-color: rgb(255 255 255 / 0.45);
 }
 
-/* === 手写注（移植自 ondelva/astro-theme-gloss 的 .hand）===
-   Caveat 500 · 铅笔蓝 · 行高 1.15 · 轻微左倾，模拟写在纸边的手迹 */
-.hand-note {
-    font-family: "Caveat Variable", "Caveat", cursive;
-    font-weight: 500;
-    font-size: 18px;   /* 18px 时含 ↳ 前缀仍单行；19px 会折行 */
-    line-height: 1.725;   /* 现值的 75%：2.3 × 0.75 */
-    letter-spacing: 0.005em;
-    color: #9aa0a6;   /* 浅灰（原铅笔蓝 #2a55a0） */
-    transform: rotate(-1.2deg);
-    transform-origin: left center;
-    font-size-adjust: 0.4;
-}
-.dark .hand-note {
-    color: #9aa0a6;
+.lb-caption {
+  margin: 0;
+  text-align: center;
+  color: rgb(255 255 255 / 0.72);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
-/* ↳ 前缀：手写体里通常缺该字形，单独用更宽的字体栈保证稳定显示 */
-.hand-arrow {
-    font-family: "Caveat Variable", "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif;
-    font-weight: 500;
-    margin-right: 0.06em;
-}
-
-/* 手写行句末光标（恢复先前的打字光标观感）：
-   0.11em 宽 × 0.9em 高、青绿底色、1.06s steps(1) 硬切闪烁；减少动效时静态显示 */
-@keyframes hand-caret-blink {
-    0%, 50% { opacity: 1; }
-    50.01%, 100% { opacity: 0; }
-}
-.hand-typed:empty::before {
-    content: "\200b";   /* 零宽空格：清空时保持行高，卡片不抖 */
-}
-.hand-caret {
-    display: inline-block;
-    width: 0.11em;
-    height: 0.9em;
-    margin-left: 0.12em;
-    background-color: var(--link-hover);
-    vertical-align: -0.10em;
-    animation: hand-caret-blink 1.06s steps(1) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-    .hand-caret { animation: none; opacity: 1; }
-}
+body.lb-locked { overflow: hidden; }

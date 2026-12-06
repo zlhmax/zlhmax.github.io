@@ -1,29 +1,164 @@
 ---
-import Section from "@/components/static/Section.astro";
-import Introduction from "@/components/static/Introduction.astro";
-import site_config from "@/site-config.json";
-import FeaturedBlog from "@/components/static/FeaturedBlog.astro";
-import FeaturedPortfolio from "@/components/static/FeaturedPortfolio.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
+// The homepage: the latest from the journal, then the photographs.
+import Base from "../layouts/Base.astro"
+import JournalStrip from "../components/JournalStrip.astro"
+import ProjectCards from "../components/ProjectCards.astro"
+import SocialLinks from "../components/SocialLinks.astro"
+import { posts, projects } from "../lib/content"
 ---
 
-<BaseLayout title="lhZhang" description="lhZhang 的个人作品集与随笔 —— 记录做过的项目、想明白的道理，和遇见的有趣的事。现居深圳。" image="/og/default.png">
-    <div transition:animate="fade" class="pt-5">
-        {/* Introduction Section */}
-        {site_config.bIntroduction && <Introduction />}
+<Base description="lhZhang — 摄影与随笔。Shenzhen, China. Photographs from travels, and notes on tools, work and quiet days.">
+  <section class="grid intro">
+    <h1 class="display">Start where you are. Use what you have. Do what you can.</h1>
+    <div class="intro-side">
+      <p class="lead">念念不忘，必有回响。</p>
 
-        {
-            site_config.featured.important === "portfolio" ? (
-                <>
-                    <FeaturedPortfolio />
-                    <FeaturedBlog />
-                </>
-            ) : (
-                <>
-                    <FeaturedBlog />
-                    <FeaturedPortfolio />
-                </>
-            )
-        }
+      <p class="row hand">
+        <span aria-hidden="true">↳ </span>Start where you are. Use what you have. Do what you can
+      </p>
+
+      <div class="row socials">
+        <SocialLinks />
+      </div>
     </div>
-</BaseLayout>
+  </section>
+
+  <JournalStrip
+    posts={posts.slice(0, 8)}
+    heading="Thoughts I've had for a while"
+    more={{ href: "/blog", label: "All posts" }}
+    tight
+  />
+
+  <section class="work-section" aria-label="Work">
+    <header class="grid work-head">
+      <h2 class="display">Places I've been to and seen</h2>
+      <a class="more" href="/itinerary">
+        All itinerary
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M3 1.5 6.5 5 3 8.5" />
+        </svg>
+      </a>
+    </header>
+    <ProjectCards projects={projects.slice(0, 4)} eager mono />
+  </section>
+</Base>
+
+<style>
+  .intro {
+    /* 上留白 64；下方与文章列表的间距 84 → 64（-20px：144 → 124）*/
+    padding: 64px 0 64px;
+    align-items: last baseline;
+  }
+  h1 {
+    /* 56px 下：左侧 3 栏宽 ≈ 846px → 正好 3 行 */
+    grid-column: 1 / 4;
+    margin: 0;
+    max-width: none;
+    /* 定档 56px（原 80 → 76 → 40 → 56）；窄屏随其他页面一起降到 40px */
+    font-size: clamp(2.5rem, 6.5vw, 3.5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  /* 注意：不要用 `.intro p` 定位，否则内层的 p 也会被塞进第 4 列（各行错位） */
+  .intro > .intro-side {
+    /* 回到标题右侧第 4 栏 */
+    grid-column: 4;
+    margin-top: 0;
+  }
+  .intro-side .row,
+  .intro-side .lead {
+    grid-column: auto;
+    margin: 0;
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      padding-bottom: 52px;
+    }
+    .intro p {
+      margin-top: 20px;
+    }
+  }
+
+
+  /* 与作品详情页保持一致：区块底部不留额外内距，间距交给页脚自身的 padding */
+  .work-section {
+    padding-bottom: 48px;   /* 与页脚上方的虚线留出与整页一致的呼吸 */
+  }
+  /* 作品区标题：与上方「Thoughts…」条带的标题同款（同一网格、同一字号/字距） */
+  .work-head {
+    align-items: last baseline;
+    padding-bottom: 32px;
+  }
+  .work-head h2 {
+    grid-column: 1 / 3;
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);   /* 36 → 32px */
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  /* 右侧链接：与「Thoughts…」条带的 All posts 完全同款 */
+  .work-head .more {
+    grid-column: 3 / 5;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .work-head .more svg {
+    width: 0.7em;
+    height: 0.7em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease-out;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .work-head .more:hover svg {
+      transform: translateX(3px);
+    }
+  }
+
+  /* 右侧：一句中文 + 主站简介卡的三行（地点 / 手写句 / 社交） */
+  .intro-side {
+    grid-column: 4;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  .intro-side .lead {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .intro-side .row {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .intro-side .hand {
+    font-family: "Caveat Variable", "Segoe UI", cursive;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    color: var(--faint);
+  }
+  .intro-side .socials {
+    margin-top: 2px;
+  }
+  @media (max-width: 860px) {
+    .intro-side {
+      grid-column: 1 / -1;
+      margin-top: 20px;
+    }
+  }
+</style>

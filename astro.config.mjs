@@ -1,64 +1,41 @@
-// @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig } from "astro/config"
+import sitemap from "@astrojs/sitemap"
+import expressiveCode from "astro-expressive-code"
+import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers"
 
-import react from "@astrojs/react";
-import sitemap from "@astrojs/sitemap";
-import tailwindcss from "@tailwindcss/vite";
+// The deployed address: feeds, canonical links and social images are
+// absolute URLs built from it. Set SITE_URL when you deploy.
+// 现在整站就是根域名（原先挂在 /starter 下），默认值即线上地址
+const site = process.env.SITE_URL || "https://www.lhzhang.cn"
 
-import rehypeExternalLinks from "rehype-external-links";
-import remarkMath from "remark-math";
-import remarkSpoiler from "./src/plugins/remark-spoiler.mjs";
-import rehypeKatex from "rehype-katex";
-import rehypeFigure from "rehype-figure";
-import mermaid from "astro-mermaid";
-import expressiveCode from "astro-expressive-code";
-
-// https://astro.build/config
 export default defineConfig({
-  devToolbar: { enabled: false },
-
+  site,
+  // 根路径部署（GitHub Pages + CNAME www.lhzhang.cn）
+  // 目录式产物 + 尾斜杠：/blog/ → blog/index.html，/posts/x/ → posts/x/index.html
+  output: "static",
+  trailingSlash: "always",
+  build: { format: "directory" },
   integrations: [
-    mermaid({
-      theme: "neutral",
-      autoTheme: true,
-    }),
-    expressiveCode({
-      // 沿用现有 Shiki 配色，视觉延续
-      themes: ["github-light", "github-dark"],
-      useDarkModeMediaQuery: false,
-      // 深浅色跟随本站 .dark（由主题切换写入 <html class="dark">）
-      themeCssSelector: (theme) => (theme.name === "github-dark" ? "[data-theme='dark']" : "[data-theme='light']"),
-      styleOverrides: {
-        borderRadius: "8px",
-        borderColor: "var(--border)",
-        codeFontFamily: "var(--font-mono)",
-        codeFontSize: "0.875rem",
-      },
-    }),
-    react(),
     sitemap(),
-  ],
-
-  markdown: {
-    shikiConfig: {
-      themes: {
-        light: "github-light",
-        dark: "github-dark",
+    // 代码块：Expressive Code（与 astro-theme-chapter 同一套）
+    // 光明/深色双主题、行号、复制按钮、可选标题栏（```ts title="x.ts"）
+    expressiveCode({
+      themes: ["github-light", "tokyo-night"],
+      useDarkModeMediaQuery: true,
+      plugins: [pluginLineNumbers()],
+      defaultProps: { showLineNumbers: true },
+      styleOverrides: {
+        borderRadius: "12px",
+        codeFontSize: "14.4px",
+        codeLineHeight: "1.65",
+        frames: { frameBoxShadowCssValue: "none" },
       },
-      wrap: true,
-    },
-    remarkPlugins: [remarkSpoiler, remarkMath],
-    rehypePlugins: [[rehypeExternalLinks, { target: "_blank", rel: ["nofollow", "noopener", "noreferrer"] }], rehypeKatex, rehypeFigure],
-  },
-
-  vite: {
-    plugins: [tailwindcss()],
-  },
-
-  prefetch: {
-    prefetchAll: true,
-    defaultStrategy: "hover",
-  },
-
-  site: "https://www.lhzhang.cn",
-});
+    }),
+  ],
+  // Quotes and dashes as the content has them, as Nohead keeps rich text.
+  markdown: { smartypants: false },
+  // A page is fetched while the pointer rests on a link to it, so moving
+  // between pages is instant.
+  prefetch: { prefetchAll: true },
+  // 字体改为 @fontsource-variable 本地自托管（fontsource API 在内网不可达）
+})

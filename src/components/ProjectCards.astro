@@ -1,0 +1,200 @@
+---
+// Projects as cards, two a row over two columns each: the first image, the
+// name and the summary. On the homepage and under a project ("More work").
+import { Image } from "astro:assets"
+import { photosOf, WIDTHS, type Project } from "../lib/content"
+
+interface Props {
+  projects: Project[]
+  /** Load the first images straight away (at the top of a page). */
+  eager?: boolean
+  /** Two a row on a tablet too, as under a project. */
+  pairs?: boolean
+  /** 四列一行四张（首页 4 × 2）。 */
+  four?: boolean
+  /** 第八格：通往全部照片的入口卡。 */
+  more?: { href: string; label: string }
+  /** 首页：默认黑白，悬停才显色（详情页不传，保持彩色）。 */
+  mono?: boolean
+}
+
+const { projects, eager = false, pairs = false, four = false, more, mono = false } = Astro.props
+---
+
+<div class:list={["grid", "work", { pairs, four, mono }]}>
+  {projects.map(({ data }, i) => {
+    const [first] = photosOf(data.gallery)
+    return (
+      <a class="project" href={`/itinerary/${data.slug}`}>
+        {first ? (
+          <Image
+            src={first.src}
+            width={first.width}
+            height={first.height}
+            alt=""
+            widths={WIDTHS}
+            sizes={
+              pairs
+                ? "(max-width: 500px) calc(100vw - 64px), calc((min(100vw, 1160px) - 32px) / 2 - 32px)"
+                : "(max-width: 860px) calc(100vw - 64px), calc((min(100vw, 1160px) - 32px) / 2 - 32px)"
+            }
+            loading={eager && i === 0 ? "eager" : "lazy"}
+            fetchpriority={eager && i === 0 ? "high" : undefined}
+          />
+        ) : (
+          // A project without photos yet keeps its place in the grid.
+          <span class="no-photo" />
+        )}
+        <span class="text">
+          <span class="name display">{data.title}</span>
+          <span class="summary">{data.summary}</span>
+        </span>
+      </a>
+    )
+  })}
+  {more && (
+    <a class="project more-card" href={more.href}>
+      <span class="more-inner">
+        <span class="more-label display">{more.label}</span>
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M3 1.5 6.5 5 3 8.5" />
+        </svg>
+      </span>
+    </a>
+  )}
+</div>
+
+<style>
+  .work {
+    row-gap: 36px;   /* 行间距减半（72 → 36） */
+  }
+  /* 首页卡片：默认黑白，悬停（或键盘聚焦）恢复正常彩色 */
+  .work.mono .project img {
+    filter: grayscale(1) contrast(1.04);
+    transition: filter 0.35s ease;
+  }
+  .work.mono .project:hover img,
+  .work.mono .project:focus-visible img {
+    filter: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .work.mono .project img { transition: none; }
+  }
+  /* Two projects a row over two columns each, inset from the guides by a
+     gutter, like the journal's cards. */
+  .project {
+    grid-column: span 2;
+    text-decoration: none;
+  }
+  .project :global(img),
+  .no-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.15s ease-out;
+  }
+  .no-photo {
+    display: block;
+    background: var(--guide);
+  }
+  /* Moves only on a real hover, and not under reduced motion. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project:hover :global(img) {
+      transform: translateY(-4px);
+    }
+  }
+  .text {
+    display: grid;
+    gap: 8px;
+    padding-top: 24px;
+  }
+  .name {
+    font-size: 1.25rem;   /* 28 → 20px，与首页作品卡一致 */
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  .project:hover .name {
+    color: var(--accent);
+  }
+  .summary {
+    max-width: 32em;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  /* 首页四列（4 × 2）：每张只占一栏，字号略降 */
+  @media (min-width: 861px) {
+    .work.four > .project {
+      grid-column: span 1;
+    }
+    .work.four .text {
+      padding-top: 16px;
+      gap: 6px;
+    }
+    .work.four .name {
+      font-size: 1.12rem;
+    }
+    .work.four .summary {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+  /* 第八格：通往全部照片的入口卡 */
+  .more-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--guide);
+    border-radius: 10px;
+    transition: border-color 0.2s ease-out;
+  }
+  .more-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .more-inner svg {
+    width: 0.7em;
+    height: 0.7em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease-out;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .more-card:hover {
+      border-color: var(--accent);
+    }
+    .more-card:hover svg {
+      transform: translateX(3px);
+    }
+  }
+  @media (max-width: 860px) {
+    .work {
+      row-gap: 28px;   /* 同步减半（56 → 28） */
+    }
+  }
+  @media (min-width: 501px) and (max-width: 860px) {
+    .pairs {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pairs > .project {
+      grid-column: auto !important;
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
-# 部署 Astro 站点到 GitHub Pages（Hermes 生成）
-# 必须先在仓库 Settings -> Pages -> Source 选择 "GitHub Actions"，否则本工作流不会生效
+# 部署站点到 GitHub Pages
+# 站点为根域名 www.lhzhang.cn（CNAME），构建产物即根路径
 name: Deploy to GitHub Pages
 
 on:
@@ -23,11 +23,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 本项目锁定 astro 6.1.3 + vite 7.3.1，必须用 pnpm 按 lock 安装，不要用 npm
+      # 必须按 pnpm-lock.yaml 安装，不要用 npm
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          # 必须与本地一致（pnpm 12 才会读取 pnpm-workspace.yaml 的 allowBuilds）
           version: 12
 
       - name: Setup Node
@@ -39,9 +38,29 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # pnpm build = astro build && npx pagefind --site dist（构建产物 + 站内搜索索引）
       - name: Build
         run: pnpm build
+
+      # 代码块双主题补丁（Expressive Code 只认 prefers-color-scheme）
+      - name: Patch code-block theme
+        run: python3 scripts/patch-code-theme.py dist
+
+      # 旧站地址 → 新站地址（静态跳转页，旧 /blog/<slug>/、/portfolio/...）
+      - name: Old URL redirect stubs
+        run: python3 scripts/old-url-redirects.py dist
+
+      - name: Sanity check
+        run: |
+          echo "pages: $(find dist -name 'index.html' | wc -l)"
+          echo "files: $(find dist -type f | wc -l)"
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/sitemap-index.xml
+          test -f dist/posts/markdown-reference/index.html
+          test -f dist/portfolio/angkor-wat/index.html
+          if grep -rl "/starter" dist --include='*.html' | head -5 | grep -q .; then
+            echo "::error::/starter prefix still present"; exit 1
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

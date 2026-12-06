@@ -1,0 +1,12 @@
+# 子站的文章分类：顺序即列表顺序；文章 front matter 用 slug 引用。
+- name: "Thought"
+  slug: thought
+  description: "随笔与片段，不必有结论。"
+
+- name: "Experience"
+  slug: experience
+  description: "对日常的观察：慢一点，把东西收好。"
+
+- name: "Technology"
+  slug: technology
+  description: "代码、工具、CAD 与建站：把折腾过的东西记下来。"

@@ -1,0 +1,157 @@
+---
+// Standalone pages (About, Colophon).
+import { Image } from "astro:assets"
+import Base from "../layouts/Base.astro"
+import { getCollection, render, type CollectionEntry } from "astro:content"
+import { photoOf, WIDTHS } from "../lib/content"
+
+export async function getStaticPaths() {
+  const pages = await getCollection("pages")
+  return pages.map((page) => ({ params: { page: page.data.slug }, props: { page } }))
+}
+
+const { page } = Astro.props as { page: CollectionEntry<"pages"> }
+const { title, description, slug } = page.data
+const photo = photoOf(page.data.photo)
+const { Content } = await render(page)
+// A title longer than "About" is set smaller, to fit the side column.
+const long = title.length > 6
+---
+
+<Base title={title} description={description} image={photo}>
+  <div class="grid body">
+    <h1 class:list={["display", { long }]}>{title}</h1>
+    <p class="lede text">{description}</p>
+    {slug === "about" && (
+      <div class="banner" role="img" aria-label="细网格底纹，右上角带淡蓝光晕">
+        <div class="plate"></div>
+      </div>
+    )}
+    {slug !== "about" && photo && (
+      <div class="photo">
+        <Image
+          src={photo.src}
+          width={photo.width}
+          height={photo.height}
+          alt={photo.alt}
+          widths={WIDTHS}
+          sizes="(max-width: 860px) calc(100vw - 32px), calc((min(100vw, 1160px) - 32px) * 3 / 4)"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    )}
+    <div class="prose text">
+      <Content />
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* The title in the first column, beside the text, like a post's byline. */
+  .body {
+    padding-top: 96px;
+    padding-bottom: 48px;   /* 页面收尾：距页脚虚线 48px */
+  }
+  h1 {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    margin: 0;
+    font-size: clamp(2.5rem, 4.6vw, 3.5rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  h1.long {
+    font-size: clamp(2.5rem, 4.6vw, 3.5rem);
+  }
+  .lede,
+  .prose {
+    grid-column: 2 / 5;   /* 右侧 3 列（第 2–4 栏）*/
+    max-width: none;      /* 取消 36em 限宽，铺满这 3 栏 */
+  }
+  .lede {
+    grid-row: 1;
+  }
+  @media (max-width: 860px) {
+    h1,
+    .lede {
+      grid-row: auto;
+    }
+    h1 {
+      margin-bottom: 24px;
+    }
+  }
+  .lede {
+    margin: 0 0 24px;
+    font-size: 1.3rem;   /* 23.2 → 20.8px */
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  /* About 页的横幅底纹：复刻 astro-theme-chapter 首页 hero 的图案
+     （1px 网格 32px + 右上角强调色 18% 光晕），随主题自动变色 */
+  .banner {
+    grid-column: 2 / 5;
+    padding: 0 8px;          /* 与图片一致的左右 8px */
+    margin: 24px 0 48px;
+  }
+  .banner .plate {
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    border: 1px solid var(--guide);
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(60% 120% at 85% 20%, color-mix(in srgb, var(--banner-glow) 18%, transparent), transparent 70%),
+      linear-gradient(var(--banner-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--banner-line) 1px, transparent 1px);
+    background-size: 100% 100%, 32px 32px, 32px 32px;
+  }
+  :global(:root) {
+    --banner-line: #e8e8ed;   /* 参考站网格线 */
+    --banner-glow: #0066cc;   /* 参考站的强调蓝（本主题 accent 是黑，不能沿用）*/
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) {
+      --banner-line: #2b2b31;
+      --banner-glow: #5aa9ff;
+    }
+  }
+  :global(:root[data-theme="dark"]) {
+    --banner-line: #2b2b31;
+    --banner-glow: #5aa9ff;
+  }
+
+  /* Guide to guide across the text's columns, like a post's cover. */
+  .photo {
+    grid-column: 2 / 5;
+    padding: 0 8px;      /* 图片左右各留 8px 空白 */
+    margin: 24px 0 48px;
+  }
+  .photo :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .prose {
+    font-size: 1.05rem;   /* 19.8 → 16.8px，与首页正文一致 */
+    line-height: 1.65;
+  }
+  .prose :global(h2) {
+    margin: 2em 0 0.6em;
+    font-family: var(--display);
+    font-size: 1.5rem;   /* 21.6 → 24px */
+  }
+  /* 末段的下外边距归零，让页底留白正好是 .body 的 48px */
+  .prose :global(> :last-child) {
+    margin-bottom: 0;
+  }
+  .prose :global(a) {
+    color: var(--accent);
+  }
+  /* A bullet is a quiet grey dot; a numbered list keeps its numbers in ink. */
+  .prose :global(ul > li::marker) {
+    color: var(--faint);
+  }
+</style>

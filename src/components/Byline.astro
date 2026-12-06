@@ -1,0 +1,66 @@
+---
+import { Image } from "astro:assets"
+import { photoOf, type Person } from "../lib/content"
+
+interface Props {
+  author: Person
+  /** 列表页用：只显示姓名与身份，不显示圆形头像。 */
+  plain?: boolean
+  /** 覆盖身份文案，例如列表页统一显示 "Author"。 */
+  roleText?: string
+  /** 是否链接到作者页，列表页传 false 即为纯文本。 */
+  link?: boolean
+}
+
+const { author, plain = false, roleText, link = true } = Astro.props
+const { name, role, slug } = author.data
+const Tag = link ? "a" : "span"
+const portrait = photoOf(author.data.portrait)
+---
+
+<Tag class="byline" href={link ? `/team/${slug}` : undefined}>
+  {portrait && !plain && <Image src={portrait.src} alt="" width={96} height={96} fit="cover" class="portrait" />}
+  <span>
+    <span class="name">{name}</span>
+    <span class:list={["role", { label: roleText }]}>{roleText ?? role}</span>
+  </span>
+</Tag>
+
+<style>
+  .byline {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    text-decoration: none;
+  }
+  .portrait {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+  }
+  .name {
+    display: block;
+    font-weight: 600;
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+  .role {
+    display: block;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  /* 与导航站名（.wordmark）同族：Source Sans 3 / 常规字重 / small-caps / 0.08em，
+     字号比站名 21.6px 小两档 → 17.6px */
+  .role.label {
+    font-family: var(--sans);
+    font-size: 17.6px;
+    font-weight: 400;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em;
+  }
+  a.byline:hover .name {
+    color: var(--accent);
+  }
+</style>

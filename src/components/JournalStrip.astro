@@ -1,0 +1,311 @@
+---
+// A few posts in a row of four columns: cover, date, title. Used for "the
+// latest from the journal" and for "More from the journal" under a post.
+import { excerptOf, formatDate, type Post } from "../lib/content"
+
+interface Props {
+  posts: Post[]
+  heading: string
+  /** A link after the heading, like "All posts". */
+  more?: { href: string; label: string }
+  /** Last block on the page: 48px before the footer's rule line. */
+  end?: boolean
+}
+
+const { posts, heading, more, tight = false, end = false } = Astro.props
+
+/** 摘要在句末标点处收尾，避免读一半被硬切；没有标点则按字数硬截。 */
+function cutAtSentence(text: string, max = 150): string {
+  const body = text.slice(0, max + 20)
+  const m = body.match(new RegExp(`^[\\s\\S]{0,${max}}[。！？!?；;]`))
+  if (m) return m[0].trim()
+  // 没有句末标点（多为英文段落）：退到最近的空格/逗号，避免切在单词中间
+  const cut = text.slice(0, max)
+  const at = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf("，"), cut.lastIndexOf(","))
+  return (at > max * 0.6 ? cut.slice(0, at) : cut).trim()
+}
+
+/** 摘要保留结尾的「…」：被截断时用省略号收尾，Read more 跟在它后面。 */
+function excerptForStrip(post: Post): string {
+  const text = excerptOf(post, 260)   // 多取一些，交给校对脚本裁到刚好 8 行
+  return text.endsWith("…") ? text : cutAtSentence(text, 260)
+}
+
+---
+
+<section class:list={["strip", { tight, end }]} aria-labelledby={`strip-${heading.replace(/\W+/g, "-").toLowerCase()}`}>
+  <header class="grid head">
+    <h2 class="display" id={`strip-${heading.replace(/\W+/g, "-").toLowerCase()}`}>
+      {heading}
+    </h2>
+    {more && (
+      <a class="more" href={more.href}>
+        {more.label}
+        <svg viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M3 1.5 6.5 5 3 8.5" />
+        </svg>
+      </a>
+    )}
+  </header>
+  <ul class="grid items">
+    {posts.map((post) => (
+      <li>
+        <a href={`/posts/${post.data.slug}`}>
+          <span class="tick tick-inset date">
+            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          </span>
+          <span class="title display" title={post.data.title}>{post.data.title}</span>
+          <span class="excerpt"
+            >{excerptForStrip(post)}<span class="read-more"
+              >Read more<svg viewBox="0 0 10 10" aria-hidden="true">
+                <path d="M3 1.5 6.5 5 3 8.5" />
+              </svg></span
+            ></span
+          >
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  // 摘要以「…」收尾，Read more 跟在它后面。若两者放不进 8 行内，
+  // 就回退文字（先大步、再逐字补回），保证：文字不被遮挡、也不留大片空白。
+  function fitReadMore() {
+    document.querySelectorAll<HTMLElement>(".strip .items li").forEach((li) => {
+      const ex = li.querySelector<HTMLElement>(".excerpt");
+      const rm = ex?.querySelector<HTMLElement>(".read-more");
+      const node = ex?.firstChild;
+      if (!ex || !rm || !node || node.nodeType !== Node.TEXT_NODE) return;
+      if (!ex.dataset.orig) ex.dataset.orig = node.textContent ?? "";
+      const full = ex.dataset.orig;
+      const ell = full.endsWith("…");
+      const base = ell ? full.slice(0, -1) : full;
+      const lh = parseFloat(getComputedStyle(ex).lineHeight) || 24;
+
+      const ok = (n: number) => {
+        node.textContent = base.slice(0, n) + (ell ? "…" : "");
+        const len = node.textContent?.length ?? 0;
+        if (!len) return false;
+        const range = document.createRange();
+        range.setStart(node, len - 1);
+        range.setEnd(node, len);
+        const last = range.getBoundingClientRect();
+        const box = ex.getBoundingClientRect();
+        const gap = rm.getBoundingClientRect().left - last.right;
+        // 「…」要在可见的最后一行内（第 8 行也可），并给 Read more 留出间隙
+        return last.bottom <= box.bottom + 1 && gap > 4;
+      };
+
+      let n = base.length;
+      while (n > 16 && !ok(n)) n -= 6;          // 粗调：每次砍 6 字
+      while (n < base.length && ok(n + 1)) n += 1;  // 细调：逐字补回
+      ok(n);
+    });
+  }
+  fitReadMore();
+  document.fonts?.ready.then(fitReadMore);
+  window.addEventListener("load", fitReadMore);
+  let timer: number | undefined;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(fitReadMore, 150);
+  });
+</script>
+
+<style>
+  .strip {
+    padding-top: 120px;
+    padding-bottom: 96px;   /* 与下一区块（照片列表 / 页脚）留出呼吸 */
+  }
+  .strip.tight {
+    padding-top: 24px;      /* 紧跟首屏大标题：留白减半（56 → 24） */
+    padding-bottom: 48px;   /* 与下方作品区之间：96 → 48（减半） */
+  }
+  /* 页面收尾区块：与首页/列表页统一，距页脚虚线 48px */
+  .strip.end {
+    padding-bottom: 48px;
+  }
+  .head {
+    align-items: last baseline;
+    padding-bottom: 32px;
+  }
+  h2 {
+    grid-column: 1 / 3;
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);   /* 36 → 32px */
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .more {
+    grid-column: 3 / 5;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .more svg,
+  .more :global(svg) {
+    width: 0.7em;
+    height: 0.7em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease-out;
+  }
+  /* Moves only on a real hover, and not under reduced motion. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .more:hover svg {
+      transform: translateX(3px);
+    }
+  }
+  .items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    row-gap: 40px;
+  }
+  /* 悬停：整卡上浮 4px（与照片卡同款轻微位移），并浮出浅灰圆角底（第一版） */
+  .items li {
+    position: relative;
+    isolation: isolate;
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .items li::before {
+    content: "";
+    position: absolute;
+    inset: -14px -14px -16px;
+    border-radius: 12px;
+    background: #fbfbfb;   /* 比 --selected(#f6f6f6) 更浅 */
+    opacity: 0;
+    transform: scale(0.985);
+    transition: opacity 0.22s ease-out, transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: -1;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .items li:hover {
+      transform: translateY(-4px);
+    }
+    .items li:hover::before {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .items li::before { background: #232323; }
+  }
+  :global(:root[data-theme="dark"]) .items li::before { background: #232323; }
+  @media (hover: hover) and (prefers-reduced-motion: reduce) {
+    .items li,
+    .items li::before { transition: none; }
+    .items li:hover { transform: none; }
+  }
+  .items a {
+    display: grid;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .items :global(.thumb) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .date {
+    font-size: 0.9rem;
+  }
+  .title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    /* 单行显示，超出用省略号（悬停 title 属性可看全名） */
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .items a:hover .title {
+    color: var(--accent);
+  }
+  /* 标题下的一段正文摘要（约 110 字）：固定 6 行高，四栏底部齐平 */
+  .excerpt {
+    position: relative;
+    display: block;
+    height: calc(8 * 1.6em);        /* 固定 8 行；超出裁掉，不足也占满 */
+    overflow: hidden;
+    font-size: 1.05rem;             /* 16.8px，与照片卡摘要一致 */
+    line-height: 1.6;               /* 26.88px */
+    color: var(--muted);
+  }
+  /* 摘要末尾不再用「…」，直接在最后一行文字后面接 Read more ›（小一号）*/
+  .read-more {
+    position: absolute;
+    right: 0;
+    bottom: 0;                  /* 贴在第 8 行末尾，与右边缘对齐 */
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding-left: 0.6em;
+    background: var(--rm-bg, var(--paper));   /* 保险：万一压到字也不会半透明 */
+    color: var(--muted);        /* 与摘要同色（原为强调色）*/
+    font-size: 0.88em;          /* 16.8 → 14.8px，小一号 */
+    font-weight: 600;
+    line-height: inherit;
+    white-space: nowrap;
+  }
+  .items li {
+    --rm-bg: var(--paper);
+  }
+  @media (hover: hover) {
+    .items li:hover {
+      --rm-bg: #fbfbfb;         /* 跟随卡片悬停底色 */
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .items li:hover {
+      --rm-bg: #232323;
+    }
+  }
+  :global(:root[data-theme="dark"]) .items li:hover {
+    --rm-bg: #232323;
+  }
+  .read-more svg {
+    width: 0.55em;
+    height: 0.55em;
+    margin-top: 0.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease-out;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .items a:hover .read-more svg {
+      transform: translateX(3px);
+    }
+  }
+  @media (max-width: 860px) {
+    .more {
+      justify-self: start;
+      margin-top: 12px;
+    }
+  }
+  /* Two up on a tablet, one on each half of the grid. */
+  @media (min-width: 501px) and (max-width: 860px) {
+    .items {
+      grid-template-columns: 1fr 1fr;
+    }
+    .items > li {
+      grid-column: auto !important;
+    }
+  }
+</style>

@@ -1,0 +1,240 @@
+---
+import Base from "../../layouts/Base.astro"
+import ProjectCards from "../../components/ProjectCards.astro"
+import { projects } from "../../lib/content"
+
+export const prerender = true
+
+const PAGE_SIZE = 6          // 两列 × 三行
+const pageSize = PAGE_SIZE
+const lastPage = Math.max(1, Math.ceil(projects.length / pageSize))
+
+export function getStaticPaths() {
+  const pages = Math.max(1, Math.ceil(projects.length / 6))  // 6 = PAGE_SIZE（函数内不能引用外部常量）
+  return Array.from({ length: pages }, (_, i) => ({
+    params: { page: i === 0 ? undefined : String(i + 1) },
+  }))
+}
+
+const page = Number(Astro.params.page ?? "1") || 1
+const current = Math.min(Math.max(1, page), lastPage)
+const slice = projects.slice((current - 1) * pageSize, current * pageSize)
+
+// 与文章列表相同的紧凑页码：首、当前±1、末（中间用 …）
+const nums: Array<number | "…"> = []
+const push = (n: number | "…") => {
+  if (nums[nums.length - 1] !== n) nums.push(n)
+}
+push(1)
+if (current - 1 > 2) push("…")
+for (let p = Math.max(2, current - 1); p <= Math.min(lastPage - 1, current + 1); p++) push(p)
+if (current + 1 < lastPage - 1) push("…")
+if (lastPage > 1) push(lastPage)
+
+const href = (n: number) => (n === 1 ? "/itinerary" : `/itinerary/${n}`)
+---
+
+<Base
+  title="My Itinerary"
+  description="七组照片：吴哥窟、黄鹤楼、黄山、东山岛、晋江、中秋与起飞途中。"
+>
+  <section class="grid intro">
+    <h1 class="display">My Itinerary</h1>
+    <p>
+      七组照片，每组是一段时间线：一个雨季下午的吴哥窟、绕着黄鹤楼走的一圈、黄山清晨的云、东山岛的海。
+    </p>
+  </section>
+
+  <section class="gallery" aria-label="All itineraries">
+    <ProjectCards projects={slice} eager={current === 1} />
+  </section>
+
+  {lastPage > 1 && (
+    <nav class="pager" aria-label={`第 ${current} 页，共 ${lastPage} 页`}>
+      {current > 1 ? (
+        <a class="pager-nav" rel="prev" href={href(current - 1)}>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5" /></svg>
+          Previous Page
+        </a>
+      ) : (
+        <button class="pager-nav" type="button" disabled aria-hidden="true">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5" /></svg>
+          Previous Page
+        </button>
+      )}
+
+      <div class="pager-right">
+        <ul class="pager-nums">
+          {nums.map((n) =>
+            n === "…" ? (
+              <li class="pager-gap">…</li>
+            ) : (
+              <li>
+                <a
+                  class:list={["pager-num", { "is-current": n === current }]}
+                  href={href(n)}
+                  aria-current={n === current ? "page" : undefined}
+                >
+                  {n}
+                </a>
+              </li>
+            ),
+          )}
+        </ul>
+
+        {current < lastPage ? (
+          <a class="pager-nav" rel="next" href={href(current + 1)}>
+            Next Page
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5" /></svg>
+          </a>
+        ) : (
+          <button class="pager-nav" type="button" disabled aria-hidden="true">
+            Next Page
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5" /></svg>
+          </button>
+        )}
+      </div>
+    </nav>
+  )}
+</Base>
+
+<style>
+  .intro {
+    padding: 96px 0 72px;
+    align-items: last baseline;
+  }
+  h1 {
+    grid-column: 1 / 4;
+    margin: 0;
+    font-size: clamp(2.5rem, 4.6vw, 3.5rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .intro p {
+    grid-column: 3 / 5;
+    margin: 0;
+    font-size: 1.12rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  /* 有分页时，底部留白交给 .pager 的 margin-bottom，避免叠成 96px */
+  .gallery {
+    padding-bottom: 0;
+  }
+
+  /* 分页：与文章列表页同一套（上一页 / 页码 / 下一页，三段分布） */
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 72px 0 48px;   /* 距页脚虚线 48px */
+    padding: 0 6px;        /* 与左右两侧竖线各留 6px */
+  }
+  .pager-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 0.875rem;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: none;
+    cursor: pointer;
+  }
+  .pager-nav svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease-out;
+  }
+  .pager-nav:hover {
+    background: var(--selected, #f6f6f6);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .pager-nav[rel="prev"]:hover svg {
+      transform: translateX(-3px);
+    }
+    .pager-nav[rel="next"]:hover svg {
+      transform: translateX(3px);
+    }
+  }
+  .pager-nav[disabled] {
+    opacity: 0.38;
+    cursor: default;
+    background: none;
+  }
+  .pager-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .pager-nums {
+    display: flex;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pager-num,
+  .pager-gap {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid var(--guide);
+    margin-left: -1px;
+  }
+  .pager-nums li:first-child .pager-num,
+  .pager-nums li:first-child .pager-gap {
+    border-radius: 6px 0 0 6px;
+  }
+  .pager-nums li:last-child .pager-num {
+    border-radius: 0 6px 6px 0;
+  }
+  .pager-num:hover {
+    background: var(--selected, #f6f6f6);
+  }
+  .pager-num.is-current,
+  .pager-num[aria-current="page"] {
+    background: #f0f0f0;
+    color: var(--ink);
+    border-color: #d9d9d9;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+  .pager-gap {
+    color: var(--faint);
+    cursor: default;
+  }
+
+  @media (max-width: 860px) {
+    h1,
+    .intro p {
+      grid-column: 1 / -1;
+    }
+    .intro p {
+      margin-top: 16px;
+    }
+    .pager {
+      margin: 56px 0 64px;
+    }
+    .pager-nav {
+      padding: 0 6px;
+    }
+  }
+</style>

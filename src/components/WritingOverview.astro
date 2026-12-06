@@ -1,0 +1,135 @@
+---
+// 写作概览：四格 KPI + 按年份的分类分布条（移植自 astro-theme-chapter 的 Archive 页）
+import type { Post } from "../lib/content"
+import { countWords } from "../lib/wordcount"
+
+interface Props {
+  posts: Post[]
+}
+
+const { posts } = Astro.props
+
+const total = posts.length
+const yearOf = (p: Post) => new Date(p.data.date).getFullYear()
+const years = [...new Set(posts.map(yearOf))].sort((a, b) => a - b)
+const firstYear = years[0] ?? new Date().getFullYear()
+const lastYear = years[years.length - 1] ?? firstYear
+const span = years.length
+
+const totalWords = posts.reduce((n, p) => n + countWords(p.body ?? ""), 0)
+const avgRead = Math.max(1, Math.round(totalWords / Math.max(1, total) / 350))
+
+// 篇数最多的年份（并列时取较新的那一年）
+const perYear = new Map<number, number>()
+for (const p of posts) {
+  const y = yearOf(p)
+  perYear.set(y, (perYear.get(y) ?? 0) + 1)
+}
+const mostActive = [...perYear.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]
+---
+
+<section class="overview" aria-label="Writing overview">
+  <dl class="kpis">
+    <div class="kpi">
+      <dt>Posts</dt>
+      <dd><span class="kpi-value">{total}</span></dd>
+    </div>
+    <div class="kpi">
+      <dt>Writing</dt>
+      <dd>
+        <span class="kpi-value">{span}</span><span class="kpi-unit">years</span>
+        <span class="kpi-note">{firstYear}–{lastYear}</span>
+      </dd>
+    </div>
+    <div class="kpi">
+      <dt>Avg. read</dt>
+      <dd><span class="kpi-value">{avgRead}</span><span class="kpi-unit">min</span></dd>
+    </div>
+    <div class="kpi">
+      <dt>Most active</dt>
+      <dd>
+        <span class="kpi-value">{mostActive?.[0]}</span>
+        <span class="kpi-note">{mostActive?.[1]} {mostActive?.[1] === 1 ? "post" : "posts"}</span>
+      </dd>
+    </div>
+  </dl>
+
+</section>
+
+<style>
+  .overview {
+    grid-column: 1 / -1;
+    margin: 24px 0 28px;  /* 上：与 Blog 标题区间距 ×2（24+24=48）；下：与首篇文章 28px */
+  }
+
+  /* 四格：靠竖线分隔，与页面的栏线同一套灰 */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    border-top: 1px solid var(--guide);
+    border-bottom: 1px solid var(--guide);
+  }
+  .kpi {
+    padding: 20px 24px;
+    border-left: 1px solid var(--guide);
+  }
+  .kpi:first-child {
+    border-left: 0;
+  }
+  .kpi dt {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .kpi dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 4px;
+    margin: 6px 0 0;
+  }
+  .kpi-value {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-unit {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .kpi-note {
+    flex-basis: 100%;
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 860px) {
+    .kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kpi {
+      padding: 16px;
+      border-top: 1px solid var(--guide);
+      border-left: 1px solid var(--guide);
+    }
+    .kpi:first-child,
+    .kpi:nth-child(2) {
+      border-top: 0;
+    }
+    .kpi:nth-child(odd) {
+      border-left: 0;
+    }
+    .bar-row {
+      grid-template-columns: 40px minmax(0, 1fr) 56px;
+      gap: 8px;
+    }
+    .year,
+    .total {
+      font-size: 12px;
+    }
+  }
+</style>

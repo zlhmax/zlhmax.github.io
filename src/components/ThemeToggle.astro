@@ -1,0 +1,91 @@
+---
+// 深浅色切换：太阳（浅色时显示）/ 月亮（深色时显示），图标与主站同款（lucide 线稿）
+// 行为：写 html[data-theme] + localStorage("theme")，跨页保持一致
+---
+
+<button class="icon-link theme-toggle" type="button" aria-label="切换到深色模式" aria-pressed="false">
+  <span class="sun" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"></circle>
+      <path
+        d="M12 4V2M12 22v-2M4 12H2M22 12h-2M5 5 3.5 3.5M20.5 20.5 19 19M19 5l1.5-1.5M3.5 20.5 5 19"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"></path>
+    </svg>
+  </span>
+  <span class="moon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path
+        d="M20 14.2A7.4 7.4 0 0 1 9.8 4a8.6 8.6 0 1 0 10.2 10.2Z"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linejoin="round"></path>
+    </svg>
+  </span>
+</button>
+
+<script is:inline>
+  (() => {
+    const KEY = "theme";
+    const root = document.documentElement;
+
+    const sync = () => {
+      const isDark = root.getAttribute("data-theme") === "dark";
+      document.querySelectorAll(".theme-toggle").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(isDark));
+        btn.setAttribute("aria-label", isDark ? "切换到浅色模式" : "切换到深色模式");
+        btn.setAttribute("title", isDark ? "切换到浅色模式" : "切换到深色模式");
+      });
+    };
+
+    const apply = (theme) => {
+      root.setAttribute("data-theme", theme);
+      root.style.colorScheme = theme;
+      try {
+        localStorage.setItem(KEY, theme);
+      } catch {}
+      sync();
+    };
+
+    document.addEventListener("click", (event) => {
+      const btn = event.target.closest && event.target.closest(".theme-toggle");
+      if (!btn) return;
+      apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    sync();
+    document.addEventListener("astro:page-load", sync);
+  })();
+</script>
+
+<style>
+  .theme-toggle {
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .theme-toggle:hover {
+    color: var(--ink);
+  }
+  .theme-toggle svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+  /* 浅色显示太阳，深色显示月亮 */
+  .theme-toggle .sun {
+    display: block;
+  }
+  .theme-toggle .moon {
+    display: none;
+  }
+  :root[data-theme="dark"] .theme-toggle .sun {
+    display: none;
+  }
+  :root[data-theme="dark"] .theme-toggle .moon {
+    display: block;
+  }
+</style>
