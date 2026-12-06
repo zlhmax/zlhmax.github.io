@@ -54,3 +54,12 @@ The typefaces are [Inter Tight](https://fonts.google.com/specimen/Inter+Tight) a
 ## License
 
 [MIT](LICENSE). The photographs and portraits keep their own licenses, listed in the credits.
+
+## 本站运维（lhZhang.cn）
+
+- **正本目录**：`D:\Myblog\zlhmax`（唯一工作副本，2026-12-06 起）
+- **构建**：`bash scripts/build-site.sh` → `dist/`（astro build → 代码块主题补丁 → 旧 URL 跳转页）
+- **本地预览**：双击 `scripts/preview.cmd`，或 `bash scripts/build-site.sh` 后开 http://127.0.0.1:8099/
+- **发布**：`git push --no-verify zlhmax HEAD:main`，GitHub Actions 自动构建并部署到 www.lhzhang.cn
+- **旧链接**：`scripts/old-url-redirects.py` 生成 `/blog/<slug>/`、`/portfolio/<slug>/` 等跳转页（GitHub Pages 无服务端 301）
+- **回滚点**：tag `archive/pre-seedver-20261206`；完整存档在 `D:\Myblog\_archive\2026-12-06\`
