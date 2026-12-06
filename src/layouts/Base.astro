@@ -184,6 +184,14 @@ const nav = [
     align-items: center;
     justify-content: flex-end;
   }
+  /* 搜索热区 36px、字形 18px（左右各 9px 内缩）：左移 9px，让字形与链接文字同节奏 */
+  .site-header nav :global(.search-open) {
+    margin-left: -9px;
+  }
+  /* 主题图标紧贴搜索图标，间距按字形算也等于链接间距 */
+  .site-header nav :global(.icon-link) {
+    margin-left: -1px;
+  }
   /* At full width (the frame stops growing), the links start on the last
      column's text edge and the icons sit at the end. */
   @media (min-width: 1192px) {
@@ -194,12 +202,9 @@ const nav = [
     }
     .site-header nav :global(.search-open) {
       flex: none;
-      margin-left: auto;
     }
-    /* The icons' 36px targets touch, as at the narrower gap below. */
-    .site-header nav .icon-link {
+    .site-header nav :global(.icon-link) {
       flex: none;
-      margin-left: -12px;
     }
   }
   nav a {
