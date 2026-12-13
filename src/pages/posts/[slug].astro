@@ -81,7 +81,7 @@ const more = [...others.filter(same), ...others.filter((p) => !same(p))].slice(0
     padding: 96px 0 0;
   }
   .head > * {
-    grid-column: 2 / 5;
+    grid-column: 1 / 4;   /* 标题组移到最左（第 1–3 栏）*/
   }
   .cat {
     margin: 0 0 12px;
@@ -103,14 +103,14 @@ const more = [...others.filter(same), ...others.filter((p) => !same(p))].slice(0
     padding-top: 48px;
   }
   aside {
-    grid-column: 1;
+    grid-column: 4;      /* 作者移到最右栏 */
     padding-top: 8px;
     display: grid;
     gap: 24px;
     align-content: start;
   }
   .prose {
-    grid-column: 2 / 5;
+    grid-column: 1 / 4;  /* 正文与标题同起最左 */
     font-size: 18px;           /* 正文定档 18px（16.25 → 18）*/
     line-height: 1.6;          /* 28.8px */
     letter-spacing: normal;
