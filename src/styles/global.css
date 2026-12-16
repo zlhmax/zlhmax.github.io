@@ -131,10 +131,11 @@ img {
   padding: 0 var(--gutter);
 }
 
+/* 全站不显示背景参考线（纵向虚线与左右外框实线）；结构保留，想恢复把 display 改回 grid */
 .guides {
   position: absolute;
   inset: 0 var(--gutter);
-  display: grid;
+  display: none;
   grid-template-columns: repeat(4, 1fr);
   pointer-events: none;
   z-index: -1;
