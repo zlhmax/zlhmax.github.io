@@ -163,11 +163,9 @@ import { posts, projects } from "../lib/content"
   }
 </style>
 
-<!-- 首页不要背景纵向虚线（.guides 的 2、3 两道），左右实线边框保留 -->
+<!-- 首页不要任何背景参考线（虚线与左右外框实线都不要） -->
 <style is:global>
-  .guides span:nth-child(2),
-  .guides span:nth-child(3),
-  .guides span:nth-child(4) {
-    border-left-color: transparent;
+  .guides {
+    display: none;
   }
 </style>
