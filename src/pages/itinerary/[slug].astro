@@ -1,261 +1,121 @@
 ---
-import Base from "../../layouts/Base.astro"
-import { breakable } from "../../lib/breakable"
-import Gallery from "../../components/Gallery.astro"
-import ProjectCards from "../../components/ProjectCards.astro"
-import { render } from "astro:content"
-import { photosOf, projects, type Project } from "../../lib/content"
+// 一个行程：标题、年份/地点、导语、正文、照片墙。
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { withBase } from "../../lib/site";
+import GalleryCarousel from "../../components/GalleryCarousel.astro";
 
-export function getStaticPaths() {
-  return projects.map((project) => ({
-    params: { slug: project.data.slug },
-    props: { project },
-  }))
+export async function getStaticPaths() {
+  const items = await getCollection("itinerary");
+  return items.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
-const { project } = Astro.props as { project: Project }
-const data = project.data
-const gallery = photosOf(data.gallery)
-const { Content } = await render(project)
-// Up to two more projects to end on: the next ones in order, wrapping
-// around, never this one.
-const at = projects.findIndex((p) => p.id === project.id)
-const more = [...projects.slice(at + 1), ...projects.slice(0, at)].slice(0, 4)
+const { entry } = Astro.props;
+const d = entry.data;
+const html = entry.rendered?.html ?? "";
+const others = (await getCollection("itinerary"))
+  .filter((x) => x.id !== entry.id)
+  .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0))
+  .slice(0, 4);   /* 照主站：最多 4 张 */
 ---
 
-<Base title={data.title} description={data.summary} image={gallery[0]}>
-  <article>
-    <header class="grid head">
-      <p class="tick label">
-        <a href="/itinerary">My Itinerary</a>
-      </p>
-      <h1 class="display" set:html={breakable(data.title)} />
-      <p class="lede text">{data.summary}</p>
-    </header>
-
-    <dl class="grid facts">
-      <div>
-        <dt class="tick tick-inset">Category</dt>
-        <dd>{data.client}</dd>
-      </div>
-      <div>
-        <dt class="tick tick-inset">Location</dt>
-        <dd>{data.location}</dd>
-      </div>
-      <div>
-        <dt class="tick tick-inset">Year</dt>
-        <dd>{data.year}</dd>
-      </div>
-      <div>
-        <dt class="tick tick-inset">Tags</dt>
-        <dd>{data.services.join(", ")}</dd>
-      </div>
-    </dl>
-
-    {gallery.length > 0 && (
-      <div class="gallery-wrap">
-        <Gallery items={gallery} label={`${data.title}, gallery`} />
-      </div>
-    )}
-
-    <div class="grid body">
-      <p class="tick aside">Descriptions</p>
-      <div class="prose text">
-        <Content />
-      </div>
+<Base title={d.title} description={d.summary} image={d.gallery[0]?.image}>
+  <header class="page-head container">
+    <div class="page-head__inner">
+      <p class="kicker"><a href={withBase("/itinerary/")}>Itinerary</a></p>
+      <h1 class="page-head__title">{d.title}</h1>
+      <p class="meta">{[d.year, d.location].filter(Boolean).join(" · ")}</p>
     </div>
+  </header>
 
-    {data.testimonial_quote && (
-      <figure class="grid quote">
-        <blockquote class="display">
-          <p>“{data.testimonial_quote}”</p>
-        </blockquote>
-        <figcaption class="tick">
-          <span class="who">{data.testimonial_name}</span>
-          <span class="role">{data.testimonial_role}</span>
-        </figcaption>
-      </figure>
+  <div class="container it-detail">
+    {d.summary && <p class="it-detail__lede">{d.summary}</p>}
+
+    {/* 照片墙移到副标题（导语）下面，正文之前 —— 与主站照片页顺序一致 */}
+    {d.gallery.length > 0 && (
+      <GalleryCarousel items={d.gallery} label={`${d.title}, gallery`} />
     )}
-  </article>
 
-  {more.length > 0 && (
-    <section class="more-work" aria-labelledby="more-work-title">
-      <header class="grid more-head">
-        <h2 class="display" id="more-work-title">
-          More Itinerary
-        </h2>
-        <a class="all" href="/itinerary">
+  </div>
+
+  {/* 正文：套用文章内容页同一套 post-body 排版（Source Sans 3 / 20px / 1.8 / opsz 18） */}
+  {html && (
+    <article class="post">
+      <div class="post-body it-detail__prose" set:html={html} />
+    </article>
+  )}
+
+  {others.length > 0 && (
+    <section class="container it-more" aria-labelledby="it-more-title">
+      <header class="it-more__head">
+        <h2 id="it-more-title">More Itinerary</h2>
+        <a class="it-more__all" href={withBase("/itinerary/")}>
           All post
-          <svg viewBox="0 0 10 10" aria-hidden="true">
-            <path d="M3 1.5 6.5 5 3 8.5" />
-          </svg>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.5 5 3 8.5" /></svg>
         </a>
       </header>
-      <ProjectCards projects={more} four />
+      <div class="it-more__grid">
+        {others.slice(0, 4).map((o) => (
+          <a class="it-more__card" href={withBase(`/itinerary/${o.id}/`)}>
+            <div class="it-more__img">
+              {o.data.gallery[0] && <img src={withBase(o.data.gallery[0].image)} alt={o.data.gallery[0].alt || o.data.title} loading="lazy" decoding="async" />}
+            </div>
+            <p class="it-more__name">{o.data.title}</p>
+            {o.data.summary && <p class="it-more__summary">{o.data.summary}</p>}
+          </a>
+        ))}
+      </div>
     </section>
   )}
 </Base>
 
 <style>
-  .head {
-    padding: 96px 0 0;
+  /* 页头标题：99.2 → 56px（与其它页面标题一致） */
+  .page-head .page-head__title { font-size: 56px; }
+  .page-head .kicker a { color: inherit; }
+  .it-detail { padding-block-end: 0; }   /* 正文→More Itinerary 的空白统一交给 .it-more 的 padding-top */
+  /* 副标题（导语）：字体样式与文章内容页 .post-head__standfirst 一致
+     （Source Sans 3 / 20.16px / 400 / 1.6 / 灰字） */
+  .it-detail__lede {
+    max-inline-size: none;            /* 宽度与正文一致 1128px（原 --measure 592） */
+    margin: 0 0 var(--space-l);
+    font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 20.16px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: normal;
+    font-variation-settings: normal;
+    color: var(--color-text-muted);
   }
-  .head > * {
-    grid-column: 1 / 4;
-  }
-  .label {
-    margin: 0 0 12px;
-  }
-  .label a {
-    color: var(--accent);
-    font-weight: 600;
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.06em;
-    font-size: 1.1rem;
-    text-decoration: none;
-  }
-  h1 {
-    margin: 0;
-    font-size: clamp(2.5rem, 4.6vw, 3.5rem);
-    font-weight: 500;
-    line-height: 0.98;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
-  /* 选择器要盖过 .head > * 的 1 / 4
-     副标题改占满 4 栏，并取消 32em 限宽（原来被这两条挤成两行）*/
-  .head > .lede {
-    grid-column: 1 / -1;
-    max-width: none;
-    margin: 28px 0 0;
-    font-size: 1.3rem;   /* 21.6 → 20.8px */
-    line-height: 1.5;
-    color: var(--muted);
-  }
-
-  .facts {
-    margin: 64px 0 0;
-    row-gap: 24px;
-  }
-  .facts dt {
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-  .facts dd {
-    margin: 6px 0 0;
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
-
-  /* Guide to guide: photos touch the edges as they scroll past; the gallery
-     pads its own first and last photo in by a gutter. */
-  .gallery-wrap {
-    margin-top: 64px;
-  }
-
-  .body {
-    padding-top: 80px;
-  }
-  .aside {
-    grid-column: 1;
-    align-self: start;
-    margin: 0;
-    color: var(--muted);
-  }
-  .prose {
-    grid-column: 2 / 5;
-    font-size: 1.05rem;   /* 19.2 → 16.8px */
-    line-height: 1.7;
-  }
-  .prose :global(p),
-  .prose :global(ul) {
-    max-width: 36em;
-  }
-  .prose :global(p:first-child) {
-    margin-top: 0;
-  }
-  .prose :global(h2) {
-    margin: 2em 0 0.6em;
-    font-family: var(--display);
-    font-size: 1.5rem;   /* 20.8 → 24px */
-    font-weight: 600;
-  }
-  .prose :global(li) {
-    margin: 0.5em 0;
-  }
-  .prose :global(li::marker) {
-    color: var(--accent);
-  }
-  /* A bullet is a quiet grey dot; a numbered list keeps its numbers in ink. */
-  .prose :global(ul > li::marker) {
-    color: var(--faint);
-  }
-  .prose :global(strong) {
-    font-family: var(--sans);
-    font-weight: 700;
-  }
-
-  /* The client's quote, after the case study. */
-  .quote {
-    margin: 0;
-    padding-top: 96px;
-    row-gap: 24px;
-  }
-  .quote blockquote {
-    grid-column: 2 / 5;
-    margin: 0;
-  }
-  .quote blockquote p {
-    margin: 0;
-    max-width: 22em;
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    text-indent: -0.4em;
-    text-wrap: pretty;
-  }
-  .quote figcaption {
-    grid-column: 2 / 5;
+  .it-detail__prose { margin-block: 42px 0; }   /* 照片与下方正文之间 42px；下方间距由 .it-more 统一给 */
+  /* 照主站照片内容页的「More Itinerary」：标题 + All post，下面一行 4 张带图卡片 */
+  .it-more { padding-block: 76px 48px; }   /* 正文末 → 「More Itinerary」标题 76px */
+  .it-more__head {
     display: grid;
-    gap: 2px;
-  }
-  .quote .who {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .quote .role {
-    color: var(--muted);
-  }
-  /* Two more projects, headed like the journal strip. */
-  .more-work {
-    padding-top: 120px;
-    padding-bottom: 48px;   /* 页面收尾：距页脚虚线 48px（与首页/列表页一致）*/
-  }
-  .more-head {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: last baseline;
     padding-bottom: 32px;
   }
-  .more-head h2 {
+  .it-more__head h2 {
     grid-column: 1 / 3;
     margin: 0;
-    font-size: clamp(1.5rem, 3vw, 2rem);   /* 44 → 32px，与首页区块标题一致 */
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 500;
     letter-spacing: -0.02em;
+    color: var(--tone-text);
   }
-  .all {
+  .it-more__all {
     grid-column: 3 / 5;
     justify-self: end;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--accent);
+    color: var(--color-accent);
     font-weight: 600;
     text-decoration: none;
   }
-  .all svg {
+  .it-more__all svg {
     width: 0.7em;
     height: 0.7em;
     fill: none;
@@ -265,26 +125,55 @@ const more = [...projects.slice(at + 1), ...projects.slice(0, at)].slice(0, 4)
     stroke-linejoin: round;
     transition: transform 0.15s ease-out;
   }
-  /* Moves only on a real hover, and not under reduced motion. */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .all:hover svg {
-      transform: translateX(3px);
-    }
+    .it-more__all:hover svg { transform: translateX(3px); }
+  }
+  .it-more__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .it-more__card { display: block; color: inherit; text-decoration: none; }
+  .it-more__img { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: var(--color-surface-muted); }
+  .it-more__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .it-more__card:hover .it-more__img img { transform: translateY(-4px); }
+  }
+  .it-more__name {
+    margin: 16px 0 6px;
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--tone-text);
+    transition: color 0.15s;
+  }
+  .it-more__card:hover .it-more__name { color: var(--color-accent); }
+  .it-more__summary {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--tone-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   @media (max-width: 860px) {
-    .all {
-      justify-self: start;
-      margin-top: 12px;
-    }
-    .facts > div {
-      grid-column: auto !important;
-    }
-    .facts {
-      grid-template-columns: 1fr 1fr;
-    }
-    /* Above the case study, not beside it: room before the text starts. */
-    .aside {
-      margin-bottom: 20px;
-    }
+    .it-more { padding-block: 72px 40px; }
+    .it-more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .it-more__head h2 { grid-column: 1 / 3; }
+    .it-more__all { grid-column: 3 / 5; }
+  }
+  @media (max-width: 520px) {
+    .it-more__grid { grid-template-columns: 1fr; }
   }
 </style>

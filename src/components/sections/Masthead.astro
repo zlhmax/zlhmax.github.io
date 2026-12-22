@@ -1,0 +1,119 @@
+---
+// 首页首屏（主站简介区同款）：左 3 栏大标题，右 1 栏「中文一句 + 手写句 + 社交圆钮」。
+// 复制自主站 index.astro 的 .intro，配色走子站 token。
+import Section from "../Section.astro";
+import SocialLinks from "../SocialLinks.astro";
+import type { Tone } from "../../lib/site";
+
+interface Props {
+  id?: string;
+  tone?: Tone;
+  heading: string;
+  lead?: string;
+  note?: string;
+  index?: number;
+  block?: { key: string; type: string };
+}
+
+const { id, tone = "default", heading, lead, note, index = 0, block } = Astro.props;
+const headingId = `${id ?? `section-${index}`}-heading`;
+---
+
+<Section type="masthead" id={id} tone={tone} labelledby={headingId} block={block} class="masthead-section">
+  <div class="masthead">
+    <h1 class="masthead__headline" id={headingId}>{heading}</h1>
+    <div class="masthead__side">
+      {lead && <p class="masthead__lead">{lead}</p>}
+      {note && (
+        <p class="masthead__note">
+          <span aria-hidden="true">↳ </span>{note}
+        </p>
+      )}
+      <div class="masthead__socials">
+        <SocialLinks />
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  :global(.section.masthead-section) {
+    padding-block: 42px 64px;   /* 顶部与导航栏间距 48 → 42px，底部保持 64px */
+  }
+
+  .masthead {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: last baseline;
+  }
+
+  .masthead__headline {
+    grid-column: 1 / 4;
+    margin: 0;
+    max-width: none;
+    /* 字体样式回到模板原有设定（即原 Intro 的 .headline）：Fraunces 衬线 / 520 / opsz 96 /
+       字距 -0.018em / 行高 tight；字号保持当前 56px 不变 */
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-variation-settings: "opsz" var(--opsz-display);
+    font-style: var(--display-style);
+    font-size: clamp(2.5rem, 6.5vw, 3.25rem);   /* 56 → 52px（−4px）@1440 */
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+    color: var(--tone-text);
+    /* 导航栏底 → 大标题顶：72 → 64px（42 + 22）；仅上移标题，右侧简介卡仍在 42px */
+    translate: 0 -8px;
+  }
+
+  /* 不要用 .masthead p 定位，否则内层 p 会被塞进第 4 列 */
+  .masthead > .masthead__side {
+    grid-column: 4;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    margin-top: 0;
+    /* 右侧部分右对齐并贴内容右缘（去掉右侧空白） */
+    text-align: right;
+    justify-items: end;
+  }
+
+  /* 社交圆钮一排靠右 */
+  .masthead__side :global(.social-row) {
+    justify-content: end;
+  }
+
+  .masthead__lead {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--tone-text);
+  }
+
+  .masthead__note {
+    margin: 0;
+    font-family: "Caveat Variable", "Segoe UI", cursive;
+    font-size: 0.95rem;          /* 主站同值 15.2px */
+    line-height: 1.3;
+    color: color-mix(in oklab, var(--tone-muted) 75%, var(--tone-bg));  /* 近主站 --faint (#8f8f8f) */
+  }
+
+  .masthead__socials {
+    margin-top: 2px;
+  }
+
+  @media (max-width: 860px) {
+    .masthead {
+      grid-template-columns: 1fr;
+    }
+    .masthead > .masthead__side {
+      grid-column: 1 / -1;
+      margin-top: 20px;
+      text-align: left;
+      justify-items: start;
+    }
+    .masthead__side :global(.social-row) {
+      justify-content: start;
+    }
+  }
+</style>

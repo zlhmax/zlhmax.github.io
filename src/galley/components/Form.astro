@@ -1,0 +1,117 @@
+---
+// Vendored from @galleycms/astro 0.5.6 by scripts/vendor.mjs. Don't edit: run the script again to update.
+// <Form id="contact" /> renders src/content/forms/contact.json (the `forms`
+// collection); <Form definition={…} /> renders a definition given directly.
+// The whole form is server-rendered, with the form CSS in a <style> beside
+// it, so a form keeps its styles wherever a host moves its section. One small
+// script per page (bundled by Astro) runs every form on it. See
+// docs/forms.md.
+//
+// That script is Form's own, apart from FormsScript.astro, which <Variants>
+// writes after a section's versions. Astro writes each component's script
+// once per page, in the order the page's parts become text, and a slot
+// rendered to a string first becomes text early. If Form rendered
+// <FormsScript />, a form drawn that way could take the page's one copy
+// inside a section a host swaps, and the copy after the versions would be
+// left out (test/variants.test.ts checks it on the string-default page).
+//
+// Props: id, definition, collection, endpoint, class, submitClass,
+// backClass, headingLevel, unstyled. Slots: before, after, submit, success.
+import { getEntry } from "astro:content";
+import type { FormDefinition } from "../kit";
+import { renderForm } from "../forms/render.js";
+import { describeIssues, formSchema } from "../schema.js";
+import { options } from "../runtime/site-config.js";
+import { formNumber, formPart } from "../forms/numbering.js";
+import css from "../forms/forms.css?raw";
+
+interface Props {
+  /** The form's id: its file name in the forms collection. */
+  id?: string;
+  /** A definition to render instead of looking one up. */
+  definition?: FormDefinition;
+  /** The collection to look in. Default: the integration's `forms.collection` ("forms"). */
+  collection?: string;
+  /** Capture address for "galley" destinations, instead of the site-wide one. */
+  endpoint?: string;
+  /** Extra classes on the <form>. */
+  class?: string;
+  /** Extra classes on the submit (and next) button, e.g. the site's own "button". */
+  submitClass?: string;
+  /** Extra classes on a multi-step form's back button, e.g. "button button--secondary". */
+  backClass?: string;
+  /** Level of `heading` fields (2–6). Default 3. */
+  headingLevel?: number;
+  /** Write no CSS, and none of the kit's form styles apply; style every part yourself. */
+  unstyled?: boolean;
+}
+
+const { id, definition, collection = options.collection, endpoint, class: className, submitClass, backClass, headingLevel, unstyled = false } = Astro.props;
+let form: FormDefinition;
+let formId = id;
+
+if (definition) {
+  const parsed = formSchema.safeParse(definition);
+  if (!parsed.success) throw new Error(`The form ${id ? `“${id}”` : "given to <Form>"} has problems:\n${describeIssues(parsed.error).map((line) => `  - ${line}`).join("\n")}`);
+  form = parsed.data as FormDefinition;
+  formId ??= form.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "form";
+} else {
+  if (!id) throw new Error("<Form> needs an id (a file in the forms collection) or a definition.");
+  const entry = await getEntry(collection as any, id).catch(() => undefined);
+  if (!entry) throw new Error(`No form called “${id}” in the “${collection}” collection. Add src/content/forms/${id}.json, or check the collection in src/content.config.ts.`);
+  form = (entry as any).data as FormDefinition;
+}
+
+// Ids stay unique when one form appears twice on a page. The number is
+// decided while Astro writes the page (forms/numbering.js), so each part
+// below is an object that becomes text then, and that the scopes of
+// <Variants> can see on its way.
+const number = formNumber(Astro.locals as Record<string, any>, formId!);
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const settings = {
+  endpoint: endpoint ?? options.endpoint,
+  pageUrl,
+  messages: options.messages,
+  className,
+  submitClass,
+  backClass,
+  headingLevel,
+  allowFormScripts: options.allowFormScripts,
+  unstyled,
+  freeEmailDomains: options.freeEmailDomains,
+  base: import.meta.env.BASE_URL,
+};
+const parts = renderForm(form, formId!, settings);
+let numbered: typeof parts | undefined;
+const part = (pick: (rendered: typeof parts) => string) =>
+  formPart(number, () => pick((numbered ??= number() > 1 ? renderForm(form, formId!, { ...settings, instance: String(number()) }) : parts)));
+// The form CSS, minified, beside each styled form. A page with two forms
+// repeats it, which compression all but removes.
+const styles = unstyled ? "" : css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{};,>])\s*/g, "$1").trim();
+// Each note once per build (or dev server): "no capture address" is one note
+// for the whole site however many forms it applies to.
+const warned: Set<string> = ((globalThis as any).__galleyFormWarnings ??= new Set());
+for (const notice of parts.notices) {
+  if (!warned.has(notice.key)) {
+    warned.add(notice.key);
+    console.warn(`[galley] ${notice.text}`);
+  }
+}
+---
+
+{styles && <style is:inline set:html={styles} data-galley-form-css />}
+{part((rendered) => rendered.start)}
+<slot name="before" />
+{part((rendered) => rendered.middle + rendered.actionsStart)}
+{Astro.slots.has("submit") ? <slot name="submit" /> : part((rendered) => rendered.submit)}
+{part((rendered) => rendered.actionsEnd)}
+<slot name="after" />
+{part((rendered) => rendered.formEnd + rendered.successStart)}
+{Astro.slots.has("success") ? <slot name="success" /> : part((rendered) => rendered.successDefault)}
+{part((rendered) => rendered.end)}
+
+<script>
+  import { initForms } from "../client/forms.js";
+
+  initForms();
+</script>

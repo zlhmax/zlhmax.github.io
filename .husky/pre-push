@@ -1,7 +1,0 @@
-#!/bin/sh
-
-# aureus-setup-anchor
-if [ "$AUREUS_INTERNAL_PUSH" = "true" ]; then
-  exit 0
-fi
-npx aureus bump && exit 0

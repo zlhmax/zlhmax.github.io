@@ -41,23 +41,16 @@ jobs:
       - name: Build
         run: pnpm build
 
-      # 代码块双主题补丁（Expressive Code 只认 prefers-color-scheme）
-      - name: Patch code-block theme
-        run: python3 scripts/patch-code-theme.py dist
-
-      # 旧站地址 → 新站地址（静态跳转页，旧 /blog/<slug>/、/portfolio/...）
-      - name: Old URL redirect stubs
-        run: python3 scripts/old-url-redirects.py dist
-
       - name: Sanity check
         run: |
           echo "pages: $(find dist -name 'index.html' | wc -l)"
           echo "files: $(find dist -type f | wc -l)"
           test -f dist/index.html
           test -f dist/404.html
-          test -f dist/sitemap-index.xml
-          test -f dist/posts/markdown-reference/index.html
-          test -f dist/portfolio/angkor-wat/index.html
+          test -f dist/sitemap.xml
+          test -f dist/CNAME
+          test -f dist/blog/tingxia-music/index.html
+          test -f dist/itinerary/angkor-wat/index.html
           if grep -rl "/starter" dist --include='*.html' | head -5 | grep -q .; then
             echo "::error::/starter prefix still present"; exit 1
           fi

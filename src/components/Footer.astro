@@ -1,0 +1,85 @@
+---
+// 页脚：与主站同款 —— 左 © 年 域名，右「写下 N 篇文章 X 字」，上方一条虚线、高 88px。
+import { getCollection } from "astro:content";
+import { isPublished } from "../lib/blog";
+import { countWords, formatWords } from "../lib/wordcount";
+
+const year = new Date().getFullYear();
+const posts = await getCollection("blog", isPublished);
+const totalWords = posts.reduce((sum, p) => sum + countWords(p.body ?? ""), 0);   // 与主站同口径：只数正文
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p class="copy">© {year} lhZhang.cn</p>
+    <p class="stats">写下{posts.length}篇文章 {formatWords(totalWords)}字</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    /* 与主站同款：整条高度与页头一致 88px；上方虚线画在容器内（左右各内缩 16px，与正文同宽） */
+    display: grid;
+    align-items: center;
+    min-block-size: 88px;
+    padding: 0;
+    box-sizing: border-box;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;          /* 15.2px，同主站 */
+    font-family: var(--font-ui);
+  }
+
+  .site-footer__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    block-size: 100%;
+  }
+
+  .site-footer__inner::before {
+    content: "";
+    position: absolute;
+    inset-inline: 16px;
+    inset-block-start: 0;
+    border-block-start: 1px dashed var(--color-border);
+    pointer-events: none;
+  }
+
+  .site-footer p {
+    margin: 0;
+  }
+
+  .site-footer .copy {
+    grid-column: 1 / 3;
+  }
+
+  /* 右侧统计：Geist Mono 14px / 行高 1.35 / tabular-nums（主站同值） */
+  .site-footer .stats {
+    grid-column: 3 / 5;
+    justify-self: end;
+    font-family: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 860px) {
+    .site-footer { align-items: stretch; }
+    .site-footer__inner {
+      grid-template-columns: 1fr;
+      align-content: center;
+      gap: 8px;
+      padding-block: 20px;
+    }
+    .site-footer .copy,
+    .site-footer .stats {
+      grid-column: 1;
+    }
+    .site-footer .stats {
+      justify-self: start;
+    }
+  }
+</style>

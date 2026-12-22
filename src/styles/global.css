@@ -1,328 +1,1823 @@
-@import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/caveat";
-@import "@fontsource-variable/inter-tight";
-@import "@fontsource-variable/source-sans-3";
+/*
+ * Site-wide styles: the reset, the colour schemes, tones, type, the reading
+ * column and everything Markdown can produce. Components carry their own
+ * styles; every value here comes from tokens.css.
+ */
 
-/* Monochrome: ink on white, greys between, and no other colour. The accent
-   is the ink itself, so ticks, links and buttons are black (white in the
-   dark). */
+/* ── Light and dark ─────────────────────────────────────────────────────── */
+/* The page follows the system; the header's switch pins one (Base.astro sets
+   data-theme before the first paint, so nothing flashes). */
 :root {
-  color-scheme: light;
-  --font-inter-tight: "Inter Tight Variable", system-ui, sans-serif;
-  --font-source-sans: "Source Sans 3 Variable", system-ui, sans-serif;
-  --paper: #ffffff;
-  --ink: #0d0d0d;
-  --muted: #5f5f5f;
-  --faint: #8f8f8f;
-  --guide: #e6e6e6;
-  /* The page's grid lines, quieter than other rules: translucent ink, so
-     they read the same on the paper and on tinted bands. */
-  --grid: rgb(0 0 0 / 0.07);
-  /* Dashes lose half their ink to the gaps, so they get more. */
-  --grid-dash: rgb(0 0 0 / 0.1);
-  --accent: var(--ink);
-  --accent-strong: #333333;
-  --on-accent: #ffffff;
-  --band: #f4f4f4;
-  /* A selected or hovered row on a card, and a card's footer. */
-  --selected: #f6f6f6;
-  /* The outline of a floating panel: translucent, so it stays a fine line
-     over the page and over a photo behind it. */
-  --panel-edge: var(--grid);
-  --card: #ffffff;
-  /* The ring around a photograph: neutral, so it never tints the edge. */
-  --ring: oklch(0 0 0 / 0.06);
-
-  /* The typographic covers, one grey each. */
-  --buildings: #161616;
-  --drawing: #3a3a3a;
-  --materials: #262626;
-  --studio: #4d4d4d;
-
-  /* Headings in --display; long reading in --text; the interface and logo in
-     --sans. All sans-serif. */
-  --display: var(--font-inter-tight);
-  --text: var(--font-source-sans);
-  --sans: var(--font-source-sans);
-  --gutter: 16px;
+  color-scheme: light dark;
+  --chapter-num: #b3b3b3;
 }
 
-/* 暗色：① 系统偏好（未手动选择时）② data-theme="dark"（手动切换） */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #0b0b0b;
-    --ink: #f2f2f2;
-    --muted: #a3a3a3;
-    --faint: #767676;
-    --guide: #262626;
-    --grid: rgb(255 255 255 / 0.045);
-    --grid-dash: rgb(255 255 255 / 0.065);
-    --accent-strong: #d4d4d4;
-    --on-accent: #0b0b0b;
-    --band: #141414;
-    --selected: #1f1f1f;
-    --panel-edge: oklch(1 0 0 / 0.1);
-    --card: #161616;
-    --ring: oklch(1 0 0 / 0.06);
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-    color-scheme: dark;
-    --paper: #0b0b0b;
-    --ink: #f2f2f2;
-    --muted: #a3a3a3;
-    --faint: #767676;
-    --guide: #262626;
-    --grid: rgb(255 255 255 / 0.045);
-    --grid-dash: rgb(255 255 255 / 0.065);
-    --accent-strong: #d4d4d4;
-    --on-accent: #0b0b0b;
-    --band: #141414;
-    --selected: #1f1f1f;
-    --panel-edge: oklch(1 0 0 / 0.1);
-    --card: #161616;
-    --ring: oklch(1 0 0 / 0.06);
+  color-scheme: dark;
+  --chapter-num: #6b6b6b;
 }
 
-* {
+/* ── Reset ──────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-html {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--sans);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+* {
+  margin: 0;
 }
 
 html {
-  /* A full-bleed band is 100vw wide, which includes a classic scrollbar. */
-  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-block-start: var(--space-l);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  font-weight: var(--weight-ui);
+  line-height: var(--leading-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+main {
+  flex: 1;
+}
+
+main:focus {
+  outline: none;
+}
+
+img,
+svg,
+video,
+picture {
+  display: block;
+  max-inline-size: 100%;
+}
+
+img {
+  block-size: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-variation-settings: "opsz" var(--opsz-display);
+  font-style: var(--display-style);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-s);
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
 }
 
 [hidden] {
   display: none !important;
 }
 
-a {
+.visually-hidden {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Tones ──────────────────────────────────────────────────────────────── */
+/* Components colour themselves with these roles, so a section reads on any of
+   the four grounds. */
+.tone-default {
+  --tone-bg: var(--color-background);
+  --tone-surface: var(--color-surface);
+  --tone-text: var(--color-text);
+  --tone-muted: var(--color-text-muted);
+  --tone-line: var(--color-border);
+  --tone-line-strong: var(--color-border-strong);
+  --tone-accent: var(--color-accent);
+  --tone-accent-soft: var(--color-accent-soft);
+  --tone-on-accent: var(--color-accent-contrast);
+}
+
+.tone-muted {
+  --tone-bg: var(--color-surface-muted);
+  --tone-surface: var(--color-surface);
+  --tone-text: var(--color-text);
+  --tone-muted: var(--color-text-muted);
+  --tone-line: var(--color-border);
+  --tone-line-strong: var(--color-border-strong);
+  --tone-accent: var(--color-accent);
+  --tone-accent-soft: var(--color-accent-soft);
+  --tone-on-accent: var(--color-accent-contrast);
+}
+
+.tone-inverse {
+  --tone-bg: var(--color-inverse-background);
+  --tone-surface: var(--color-inverse-surface);
+  --tone-text: var(--color-inverse-text);
+  --tone-muted: var(--color-inverse-muted);
+  --tone-line: var(--color-inverse-border);
+  --tone-line-strong: var(--color-inverse-muted);
+  --tone-accent: var(--color-inverse-accent);
+  --tone-accent-soft: var(--color-inverse-surface);
+  --tone-on-accent: var(--color-inverse-background);
+}
+
+.tone-accent {
+  --tone-bg: var(--color-accent);
+  --tone-surface: var(--color-accent-strong);
+  --tone-text: var(--color-accent-contrast);
+  --tone-muted: var(--color-accent-contrast);
+  --tone-line: color-mix(in oklch, var(--color-accent-contrast) 35%, transparent);
+  --tone-line-strong: var(--color-accent-contrast);
+  --tone-accent: var(--color-accent-contrast);
+  --tone-accent-soft: var(--color-accent-strong);
+  --tone-on-accent: var(--color-accent);
+}
+
+.tone-default,
+.tone-muted,
+.tone-inverse,
+.tone-accent {
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+
+body {
+  --tone-bg: var(--color-background);
+  --tone-surface: var(--color-surface);
+  --tone-text: var(--color-text);
+  --tone-muted: var(--color-text-muted);
+  --tone-line: var(--color-border);
+  --tone-line-strong: var(--color-border-strong);
+  --tone-accent: var(--color-accent);
+  --tone-accent-soft: var(--color-accent-soft);
+  --tone-on-accent: var(--color-accent-contrast);
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+.container {
+  inline-size: 100%;
+  max-inline-size: calc(var(--container) + 2 * var(--page-margin));
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--space-section);
+}
+
+/* Two sections on the same ground share one step of air.
+   Up to three templates or scripts can sit between them, in any order: a
+   section's other versions (a template), the forms script after them, a
+   component's own script after the first section built with it, and the
+   scripts alone once a host has picked a version or taken the section out.
+   The slots are :where(), so every branch weighs what two adjacent sections
+   weigh, and a rule that wins against those wins against all of them. */
+.section.tone-default + .section.tone-default,
+.section.tone-default + :where(template[data-galley-variants-of], script) + .section.tone-default,
+.section.tone-default + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-default,
+.section.tone-default + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-default,
+.section.tone-muted + .section.tone-muted,
+.section.tone-muted + :where(template[data-galley-variants-of], script) + .section.tone-muted,
+.section.tone-muted + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-muted,
+.section.tone-muted + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + :where(template[data-galley-variants-of], script) + .section.tone-muted {
+  padding-block-start: 0;
+}
+
+/*
+ * The reading grid: posts and Markdown pages. Children sit in the reading
+ * column; .is-wide breaks out to --measure-wide, .is-full to the edges.
+ */
+.flow-grid {
+  --side: max(0px, (min(100vw, var(--container) + 2 * var(--page-margin)) - 2 * var(--page-margin) - var(--measure)) / 2);
+  --wide-gap: max(0px, min(var(--side), (var(--measure-wide) - var(--measure)) / 2));
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--page-margin), 1fr)
+    [wide-start] minmax(0, var(--wide-gap))
+    [text-start] minmax(0, var(--measure))
+    [text-end] minmax(0, var(--wide-gap))
+    [wide-end] minmax(var(--page-margin), 1fr)
+    [full-end];
+}
+
+.flow-grid > * {
+  grid-column: text;
+  min-inline-size: 0;
+}
+
+.flow-grid > .is-wide {
+  grid-column: wide;
+}
+
+.flow-grid > .is-full {
+  grid-column: full;
+}
+
+/* ── Interface type ─────────────────────────────────────────────────────── */
+.kicker {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  font-weight: var(--weight-ui-strong);
+  letter-spacing: var(--tracking-caps);
+  line-height: var(--leading-ui);
+  text-transform: uppercase;
+  color: var(--tone-accent);
+}
+
+.meta {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: var(--leading-ui);
+  color: var(--tone-muted);
+}
+
+.lede {
+  font-family: var(--font-text);
+  font-variation-settings: "opsz" var(--opsz-text);
+  font-size: var(--step-2);
+  line-height: 1.38;
+  color: var(--tone-muted);
+}
+
+.section-heading {
+  font-size: var(--step-4);
+  line-height: var(--leading-tight);
+}
+
+/* 首页三个区块标题统一 24px（Thoughts… / Places… / What I write about） */
+.is-home .section--posts .section-heading,
+.is-home .section--itinerary .section-heading,
+.is-home .section--topics .section-heading {
+  font-size: 24px;
+}
+
+/* 首页区块之间的竖向空白：posts / itinerary 的 padding-block-end 112px → 56px */
+.is-home .section.section--posts,
+.is-home .section.section--itinerary {
+  padding-block-end: 56px;
+}
+
+/* Tags 区说明文字 "Most posts sit under two or three of these." 减 8px（21.76 → 13.76） */
+.is-home .section--topics .section-header__text,
+.is-home .section--topics .section-header__text p {
+  font-size: calc(var(--step-1) - 8px);
+}
+
+/* 搜索弹窗（移植自主站）用到的变量 → 子站 token */
+.site-header {
+  --ink: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+  --card: var(--color-surface);
+  --panel-edge: var(--color-border);
+  --guide: var(--color-border);
+  --faint: color-mix(in oklab, var(--color-text-muted) 70%, var(--color-background));
+  --selected: var(--color-surface-muted);
+  --band: var(--color-surface-muted);
+  --display: var(--font-display);
+}
+
+/* 首页 Topics 与页脚线之间的空白减半（原 123px → ~61px） */
+.is-home .section--topics {
+  padding-block-end: 50px;
+}
+
+.section-heading em,
+.headline em {
+  font-style: italic;
+  color: var(--tone-accent);
+}
+
+/* ── Buttons and links ──────────────────────────────────────────────────── */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-block-size: 2.75rem;
+  padding: 0.55em 1.2em;
+  border: var(--border-width) solid var(--tone-text);
+  border-radius: var(--radius-button);
+  background: var(--tone-text);
+  color: var(--tone-bg);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-ui-medium);
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.button:hover {
+  background: var(--tone-accent);
+  border-color: var(--tone-accent);
+  color: var(--tone-on-accent);
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--tone-text);
+  border-color: var(--tone-line-strong);
+}
+
+.button--ghost:hover {
+  background: transparent;
+  color: var(--tone-accent);
+  border-color: var(--tone-accent);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: var(--weight-ui-medium);
+  color: var(--tone-text);
+  text-decoration: underline;
+  text-decoration-color: var(--tone-line-strong);
+}
+
+.text-link:hover {
+  color: var(--tone-accent);
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .text-link:hover .arrow,
+  .text-link:focus-visible .arrow {
+    transform: translateX(3px);
+  }
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--page-margin);
+  inset-block-start: var(--space-2xs);
+  z-index: 100;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ── Prose: everything Markdown can produce ─────────────────────────────── */
+.prose {
+  font-family: var(--font-text);
+  font-variation-settings: "opsz" var(--opsz-text);
+  font-size: var(--text-size);
+  font-weight: var(--weight-text);
+  line-height: var(--leading-text);
+  color: var(--tone-text);
+  hanging-punctuation: first;
+}
+
+.prose > * + * {
+  margin-block-start: 1.05em;
+}
+
+.prose :where(h2, h3, h4) {
+  scroll-margin-block-start: var(--space-l);
+}
+
+.prose h2 {
+  margin-block-start: 2.1em;
+  font-size: var(--step-3);
+  font-weight: var(--weight-display);
+  line-height: 1.12;
+}
+
+.prose h3 {
+  margin-block-start: 1.9em;
+  font-family: var(--font-ui);
+  font-variation-settings: normal;
+  font-size: var(--step-1);
+  font-weight: var(--weight-ui-strong);
+  font-style: normal;
+  letter-spacing: var(--tracking-ui);
+  line-height: 1.3;
+}
+
+.prose h4 {
+  margin-block-start: 1.6em;
+  font-family: var(--font-ui);
+  font-variation-settings: normal;
+  font-size: var(--step-0);
+  font-weight: var(--weight-ui-strong);
+  font-style: normal;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.prose :where(h2, h3, h4) + * {
+  margin-block-start: 0.6em;
+}
+
+.prose a {
+  color: var(--tone-text);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklch, var(--tone-accent) 70%, transparent);
+  text-decoration-thickness: 0.07em;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.prose a:hover {
+  color: var(--tone-accent);
+  text-decoration-color: currentColor;
+}
+
+.prose strong {
+  font-weight: var(--weight-text-strong);
+}
+
+.prose :where(ul, ol) {
+  padding-inline-start: 1.3em;
+}
+
+.prose li + li {
+  margin-block-start: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--tone-muted);
+  font-family: var(--font-ui);
+  font-size: 0.85em;
+}
+
+.prose ul > li::marker {
+  content: "—  ";
+}
+
+.prose li > :where(ul, ol) {
+  margin-block-start: 0.4em;
+}
+
+/* Task lists */
+.prose li:has(> input[type="checkbox"]) {
+  list-style: none;
+  margin-inline-start: -1.3em;
+}
+
+.prose input[type="checkbox"] {
+  accent-color: var(--tone-accent);
+  margin-inline-end: 0.5em;
+}
+
+.prose blockquote {
+  padding-inline-start: 1.1em;
+  border-inline-start: var(--rule-width) solid var(--tone-text);
+  font-style: italic;
+}
+
+.prose blockquote > * + * {
+  margin-block-start: 0.8em;
+}
+
+.prose hr {
+  inline-size: 100%;
+  block-size: auto;
+  margin-block: 2.4em;
+  border: 0;
+  text-align: center;
+  color: var(--tone-muted);
+}
+
+.prose hr::after {
+  content: "· · ·";
+  letter-spacing: 0.6em;
+}
+
+.prose :where(code, kbd, samp) {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-variation-settings: normal;
+}
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.32em;
+  border-radius: var(--radius-s);
+  background: var(--astro-code-background);
+  overflow-wrap: anywhere;
+}
+
+.prose kbd {
+  padding: 0.05em 0.4em;
+  border: var(--border-width) solid var(--tone-line-strong);
+  border-block-end-width: 2px;
+  border-radius: var(--radius-s);
+  font-size: 0.78em;
+}
+
+.prose mark {
+  background: var(--tone-accent-soft);
+  color: inherit;
+  padding: 0 0.12em;
+}
+
+.prose abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+.prose sup {
+  line-height: 0;
+}
+
+/* Code blocks */
+.prose pre,
+.code-figure {
+  position: relative;
+}
+
+.prose pre {
+  padding: 1.1em 1.25em;
+  border-radius: var(--radius-m);
+  background: var(--astro-code-background) !important;
+  color: var(--astro-code-foreground);
+  font-size: var(--step--1);
+  line-height: 1.65;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.prose pre code {
+  font-size: 1em;
+}
+
+.code-figure {
+  margin-block-start: 1.05em;
+}
+
+.code-figure__title {
+  padding: 0.6em 1.25em;
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+  background: var(--astro-code-background);
+  border-block-end: 1px dashed var(--color-border);
+  color: var(--tone-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+}
+
+.code-figure__title + pre {
+  margin-block-start: 0 !important;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.copy-code {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  padding: 0.3em 0.7em;
+  border: var(--border-width) solid var(--tone-line);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  color: var(--tone-muted);
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  font-weight: var(--weight-ui-medium);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.code-wrap:hover .copy-code,
+.copy-code:focus-visible,
+.copy-code[data-copied] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .copy-code {
+    opacity: 1;
+  }
+}
+
+/* Tables */
+.table-scroll {
+  position: relative;
+  overflow-x: auto;
+  border-block: var(--border-width) solid var(--tone-text);
+}
+
+.prose table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.prose :where(th, td) {
+  padding: 0.6em 0.9em 0.6em 0;
+  border-block-end: 1px dashed var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.prose tr:last-child td {
+  border-block-end: 0;
+}
+
+.prose th {
+  font-weight: var(--weight-ui-strong);
+  border-block-end-color: var(--tone-line-strong);
+}
+
+/* Figures */
+.prose-figure img {
+  inline-size: 100%;
+  border-radius: var(--radius-image);
+}
+
+.prose-figure figcaption,
+.caption {
+  margin-block-start: 0.7em;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: var(--leading-ui);
+  color: var(--tone-muted);
+}
+
+/* Callouts: > [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION] */
+.callout {
+  --callout: var(--color-callout-note);
+  padding: 1em 1.2em;
+  border-radius: var(--radius-m);
+  background: color-mix(in oklch, var(--callout) 9%, var(--tone-bg));
+  border: var(--border-width) solid color-mix(in oklch, var(--callout) 30%, transparent);
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  line-height: 1.55;
+}
+
+.callout--tip {
+  --callout: var(--color-callout-tip);
+}
+
+.callout--important {
+  --callout: var(--color-callout-important);
+}
+
+.callout--warning {
+  --callout: var(--color-callout-warning);
+}
+
+.callout--caution {
+  --callout: var(--color-callout-caution);
+}
+
+.callout__title {
+  margin-block-end: 0.35em;
+  color: var(--callout);
+  font-weight: var(--weight-ui-strong);
+}
+
+.callout__body > * + * {
+  margin-block-start: 0.6em;
+}
+
+.callout a {
   color: inherit;
 }
 
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
+/* Footnotes: GFM [^1] */
+.prose .footnotes,
+.prose section[data-footnotes] {
+  margin-block-start: 3em;
+  padding-block-start: 1.2em;
+  border-block-start: 1px dashed var(--color-border);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--tone-muted);
 }
 
-/* The page: a four-column grid whose guides run the full height, dashed
-   inside and solid at the edges. */
-.frame {
-  position: relative;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0 var(--gutter);
+.prose section[data-footnotes] h2 {
+  margin: 0 0 0.8em;
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  font-weight: var(--weight-ui-strong);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--tone-text);
 }
 
-.guides {
-  position: absolute;
-  inset: 0 var(--gutter);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  pointer-events: none;
-  z-index: -1;
+.prose section[data-footnotes] ol {
+  padding-inline-start: 1.4em;
 }
 
-.guides span {
-  border-left: 1px dashed var(--grid-dash);
+.prose [data-footnote-ref] {
+  padding-inline: 0.1em;
+  font-family: var(--font-ui);
+  font-size: 0.72em;
+  font-weight: var(--weight-ui-strong);
+  text-decoration: none;
+  color: var(--tone-accent);
 }
 
-.guides span:first-child {
-  border-left: 1px solid var(--grid);
-}
-
-.guides span:last-child {
-  border-right: 1px solid var(--grid);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.grid > * {
-  padding: 0 var(--gutter);
-  min-width: 0;
-}
-
-/* A label with the accent tick centred on its column's guide line. A grid
-   column's padding box starts at the guide; `.tick-inset` is for a tick
-   nested inside a padded column. */
-.tick {
-  position: relative;
-  font-size: 0.95rem;
-  color: var(--muted);
-  --tick-offset: 0px;
-}
-
-.tick-inset {
-  --tick-offset: var(--gutter);
-}
-
-.tick::before {
-  content: "";
-  position: absolute;
-  left: calc(-1 * var(--tick-offset) - 0.5px);
-  top: 0.15em;
-  bottom: 0.15em;
-  width: 2px;
-  background: var(--accent);
-}
-
-a.category:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.category {
-  color: var(--accent);
-  font-weight: 700;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-  font-size: 1.1rem;
+.prose [data-footnote-backref] {
   text-decoration: none;
 }
 
-.text {
-  font-family: var(--text);
+/* ── Embeds: the shared parts of charts, tables and the rest ────────────── */
+.embed__title {
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  font-weight: var(--weight-ui-strong);
+  line-height: 1.35;
+  color: var(--tone-text);
 }
 
-.display {
-  font-family: var(--display);
-  /* Headings are tracked tighter, and browsers drop ligatures from text with
-     letter-spacing; ask for them explicitly. */
-  font-feature-settings: "liga" 1;
+.embed__text {
+  max-inline-size: 42em;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--tone-muted);
 }
 
-/* Photographs keep their own colour (no greyscale). A faint hairline ring stays,
-   so a pale edge still meets the paper. A linked photograph fades a little on
-   hover or focus instead. */
-main img,
-.results img {
-  outline: 1px solid var(--ring);
-  outline-offset: -1px;
+.embed__source {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  line-height: 1.45;
+  color: var(--tone-muted);
 }
-main a img {
-  transition: opacity 0.15s ease-out;
+
+.prose > .embed,
+.prose > .callout,
+.prose > .prose-figure,
+.prose > .code-figure,
+.prose > .table-scroll {
+  margin-block: 2em;
+}
+
+.prose > .embed.is-wide,
+.prose > .prose-figure:has(img) {
+  margin-block: 2.6em;
+}
+
+.prose > .embed + .embed {
+  margin-block-start: 0;
+}
+
+.embed-invalid {
+  padding: 1em 1.2em;
+  border: 2px dashed var(--color-bad);
+  border-radius: var(--radius-m);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+
+.embed-invalid pre {
+  margin-block-start: 0.8em;
+  font-size: var(--step--2);
+  white-space: pre-wrap;
+}
+
+/* ── Things every list of posts shares ──────────────────────────────────── */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-block-size: 2.25rem;
+  padding: 0.25em 0.8em;
+  border: var(--border-width) solid var(--tone-line);
+  border-radius: var(--radius-button);
+  color: var(--tone-text);
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  font-weight: var(--weight-ui-medium);
+  text-decoration: none;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+a.tag:hover,
+.tag[aria-current="page"] {
+  border-color: var(--tone-accent);
+  color: var(--tone-accent);
+}
+
+.tag__count {
+  color: var(--tone-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.media {
+  inline-size: 100%;
+  aspect-ratio: var(--ratio, 3 / 2);
+  object-fit: cover;
+  border-radius: var(--radius-image);
+  background: var(--color-surface-muted);
+}
+
+/* ── Page headers for lists (blog, tags, series, archive, search) ───────── */
+.page-head {
+  padding-block: var(--space-xl) var(--space-l);
+}
+
+.page-head__inner {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: 48rem;
+}
+
+.page-head__title {
+  font-size: var(--step-6);
+  line-height: var(--leading-tight);
+}
+
+.page-head .lede {
+  max-inline-size: 36em;
+}
+
+/* ── Entrance ───────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise var(--duration-slow) var(--ease-out) both;
+  }
+
+  .rise-2 {
+    animation-delay: 80ms;
+  }
+
+  .rise-3 {
+    animation-delay: 160ms;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.6rem);
+    }
+  }
+}
+
+/* View transitions between pages, where the browser has them. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* ══════════ 对齐主站排版：文章列表卡片 + 文章详情页 ══════════
+   主站：标题 Inter Tight（650/600），正文与摘要 Source Sans 3（400，行高 1.6） */
+main .post-card .post-card__title {
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+main .post-card .post-card__text {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: normal;
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+main .post-card .post-card__meta {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15.2px;
+  font-weight: 400;
+}
+main .post-card.post-card--row .post-card__title.post-card__title { font-size: 30px; }
+
+/* 首页文章列表标题：按用户要求回滚到上一版（Fraunces 衬线 520 / 32px / 行高 1.12 / 字距 -0.018em）；
+   /blog/ 列表行与文章页保持主站样式（Inter Tight 30px） */
+.is-home main .section--posts .post-card.post-card--row .post-card__title.post-card__title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-variation-settings: "opsz" var(--opsz-display);
+  font-style: var(--display-style);
+  font-size: calc(var(--step-3) - 13px);   /* 24px → 27px（+3px） */
+  line-height: 1.12;
+  letter-spacing: var(--tracking-display);
+}
+main .post-card.post-card--card .post-card__title { font-size: 24px; }
+main .post-card.post-card--card .post-card__text { font-size: 16px; }
+main .post-card.post-card--lead .post-card__title.post-card__title { font-size: 44px; line-height: 1.06; }
+main .post-card.post-card--lead .post-card__text.post-card__text { font-size: 20px; }
+
+/* —— 文章详情页 —— */
+main .post-head .post-head__title {
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 650;
+  font-size: 32px;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  font-variation-settings: normal;
+}
+main .post-head .post-head__standfirst {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variation-settings: normal;
+  font-size: 20.16px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+/* 正文第一个元素不再吃 prose 的顶部外边距（封面移除后避免 byline 下方出现空档） */
+main .post-body > :first-child {
+  margin-block-start: 0;
+}
+main .post-body {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variation-settings: normal;
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+main .post-body h2 {
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variation-settings: normal;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.24;
+  letter-spacing: 0.01em;
+}
+main .post-body h3 {
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variation-settings: normal;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+main .post-body h4 {
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variation-settings: normal;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+main .post-body blockquote {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variation-settings: normal;
+  font-size: 1em;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.72;
+}
+main .post-body strong { font-weight: 700; }
+main .post-body :not(pre) > code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  font-weight: 400;
+}
+main .post-body pre {
+  font-size: 14.4px;
+  line-height: 1.65;
+}
+main .post-body pre code { font-size: inherit; }
+main .post-body table {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+}
+main .post-body th { font-weight: 700; }
+
+/* ══════════════════════════════════════════════════════════════════
+   文章页：只移植 chopstack.com 的「标题 + 正文」字体与样式，
+   版式（顶部导航、页尾、目录、栏宽、居中标题区）保持本站原样
+   ══════════════════════════════════════════════════════════════════ */
+main article.post {
+  --cs-sans: "Geist Variable", Geist, Inter, "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --cs-mono: "Geist Mono Variable", ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  --cs-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", ui-serif, serif;
+  --cs-fg: #17171a;
+  --cs-muted: #6b6b73;
+  --cs-border: #e6e6e8;
+  --cs-border-strong: #d2d2d6;
+  --cs-accent: #1a4fa0;
+  --cs-accent-strong: #123a79;
+  --cs-code-bg: #f4f4f5;
+}
+:root[data-theme="dark"] main article.post {
+  --cs-fg: var(--color-text);
+  --cs-muted: var(--color-text-muted);
+  --cs-border: var(--color-border);
+  --cs-border-strong: var(--color-border);
+  --cs-accent: var(--color-accent);
+  --cs-accent-strong: var(--color-accent);
+  --cs-code-bg: var(--color-surface-muted);
+}
+
+/* —— 文章标题：Geist 30px / 600 / 1.35 / -0.02em —— */
+main article.post .post-head .post-head__title.post-head__title {
+  font-family: var(--cs-sans);
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--cs-fg);
+  font-variation-settings: normal;
+  text-wrap: balance;
+  word-break: break-word;
+}
+
+/* —— 正文：移植 astro-tone（hanityx.github.io/astro-tone）的正文显示效果；
+      宽度沿用本站 1128（与首页一致） —— */
+main article.post .post-body {
+  display: block;
+  counter-reset: chapter;
+  box-sizing: border-box;
+  max-inline-size: calc(1128px + 2 * var(--page-margin));
+  padding-inline: var(--page-margin);
+  margin-inline: auto;
+  /* 字体沿用首页摘要的 Source Sans 3；字号/行高/颜色照 chopstack 文章正文（20px / 36px / #17171a 92%） */
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 20px;
+  line-height: 1.8;
+  letter-spacing: normal;
+  font-weight: 400;
+  color: rgba(23, 23, 26, 0.92);
+  font-variation-settings: "opsz" 18;
+  word-break: normal;
+  overflow-wrap: break-word;
+  /* 代码块语法着色（astro-tone 的深色代码块）：覆盖 shiki css-variables 令牌色 */
+  --astro-code-background: #1c2029;
+  --astro-code-foreground: #deebf8;
+  --astro-code-token-comment: #7d8fa3;
+  --astro-code-token-constant: #6cb6ff;
+  --astro-code-token-function: #dcbdfb;
+  --astro-code-token-keyword: #f47067;
+  --astro-code-token-link: #96d0ff;
+  --astro-code-token-punctuation: #aebdcc;
+  --astro-code-token-string: #96d0ff;
+  --astro-code-token-string-expression: #96d0ff;
+}
+
+:root[data-theme="dark"] main article.post .post-body { color: color-mix(in srgb, var(--color-text) 92%, transparent); }
+
+/* 块间距：相邻块 24px；小节标题上方 48px；标题后第一段 12px */
+main article.post .post-body > * + * { margin-block-start: 24px; }
+main article.post .post-body > :first-child { margin-block-start: 0; }
+main article.post .post-body > h1,
+main article.post .post-body > h2,
+main article.post .post-body > h3,
+main article.post .post-body > h4 { margin-block-start: 48px; }
+main article.post .post-body > h1 + *,
+main article.post .post-body > h2 + *,
+main article.post .post-body > h3 + *,
+main article.post .post-body > h4 + * { margin-block-start: 12px; }
+main article.post .post-body > script + * { margin-block-start: 0; }
+
+main article.post .post-body p,
+main article.post .post-body ul,
+main article.post .post-body ol { color: inherit; text-align: start; }
+main article.post .post-body ul,
+main article.post .post-body ol { padding-inline-start: 24px; }
+main article.post .post-body li { margin: 0; padding-inline-start: 4px; }
+main article.post .post-body ul { list-style: disc outside; }
+main article.post .post-body ol { list-style: decimal outside; }
+main article.post .post-body li::marker { content: normal; color: currentColor; }   /* 用回圆点/数字，去掉模板的「— 」 */
+
+main article.post .post-body h2,
+main article.post .post-body h3,
+main article.post .post-body h4 {
+  font-family: inherit;
+  font-weight: 650;
+  line-height: 1.24;
+  letter-spacing: normal;
+  color: #000000;
+  text-align: start;
+  text-wrap: pretty;
+  scroll-margin-top: 5rem;
+  font-variation-settings: normal;
+}
+:root[data-theme="dark"] main article.post .post-body h2,
+:root[data-theme="dark"] main article.post .post-body h3,
+:root[data-theme="dark"] main article.post .post-body h4 { color: var(--color-text); }
+main article.post .post-body h2 { font-size: 22px; counter-increment: chapter 1; }
+main article.post .post-body h3 { font-size: 19px; }
+main article.post .post-body h4 { font-size: 17px; font-weight: 600; }
+
+main article.post .post-body a {
+  color: #197ca8;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+main article.post .post-body a:hover { color: #146186; }
+main article.post .post-body strong { font-weight: 600; }
+main article.post .post-body hr {
+  border: 0;
+  border-top: 1px solid rgba(60, 60, 67, 0.29);
+  margin-block: 48px;
+}
+main article.post .post-body blockquote {
+  border-inline-start: 2px solid #197ca8;
+  font-family: inherit;
+  font-size: 16px;
+  font-style: normal;
+  line-height: 1.72;
+  color: inherit;
+  padding: 8px 0 8px 20px;
+  border-radius: 0;
+}
+main article.post .post-body blockquote p { font-size: inherit; color: inherit; margin: 0; text-align: start; }
+main article.post .post-body img {
+  cursor: zoom-in;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: min(100vw, none);   /* 按原始像素尺寸显示（不缩放）；超出视口时才收到 100vw */
+  max-block-size: none;
+  border-radius: 10px;
+  border: 1px solid rgba(60, 60, 67, 0.21);
+}
+/* 含图片的段落通栏（页面左右各 0 到 100vw），图片在其中居中 */
+main article.post .post-body p:has(> img) {
+  display: grid;
+  justify-items: center;
+  margin-inline: calc(50% - 50vw);
+}
+main article.post .post-body p:has(> img) > em { text-align: center; }
+main article.post .post-body figcaption {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: rgba(24, 31, 36, 0.62);
+}
+:root[data-theme="dark"] main article.post .post-body figcaption { color: var(--color-text-muted); }
+main article.post .post-body :not(pre) > code {
+  background: rgba(25, 124, 168, 0.07);
+  font-family: var(--cs-mono);
+  border: 0;
+  border-radius: 5px;
+  padding: 1.1px 4.75px;
+  font-size: 0.86em;
+  font-weight: 400;
+  color: #030f14;
+}
+:root[data-theme="dark"] main article.post .post-body :not(pre) > code { color: var(--color-text); }
+main article.post .post-body > .code-wrap { position: relative; margin-block: 24px 0; }   /* 上下间距与其它块一致（24px），清掉模板自带的 32.5px */
+main article.post .post-body pre {
+  padding: 36px 16px 16.8px;
+  background: #1c2029 !important;
+  border: 1px solid rgba(222, 235, 248, 0.11);
+  border-radius: 9px;
+  font-family: var(--cs-mono);
+  font-size: 12px;
+  line-height: 1.62;
+  color: #deebf8;
+  position: relative;
+}
+main article.post .post-body pre code {
+  background: transparent;
+  padding: 0;
+  font-family: var(--cs-mono);
+  font-size: 12px;
+  line-height: 1.62;
+  color: #deebf8;
+}
+main article.post .post-body .code-wrap::after {
+  content: attr(data-language);
+  position: absolute;
+  top: 11px;
+  inset-inline-start: 16px;
+  font-family: var(--cs-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: #aebdcc;
+  pointer-events: none;
+}
+main article.post .post-body .code-wrap .copy-code {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 10px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--cs-sans);
+  font-size: 12px;
+  color: #aebdcc;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s, color 0.15s;
+}
+main article.post .post-body .code-wrap:hover .copy-code,
+main article.post .post-body .code-wrap .copy-code:focus-visible { opacity: 1; color: #deebf8; }
+main article.post .post-body table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.76;
+}
+main article.post .post-body th,
+main article.post .post-body td {
+  border-bottom: 1px solid rgba(60, 60, 67, 0.21);
+  border-top: 0;
+  border-inline: 0;
+  text-align: start;
+  padding: 12px 16px;
+  background: transparent;
+}
+main article.post .post-body th {
+  letter-spacing: normal;
+  text-transform: none;
+  color: rgba(24, 31, 36, 0.72);
+  font-size: 13px;
+  font-weight: 600;
+}
+main article.post .post-body td { color: inherit; }
+:root[data-theme="dark"] main article.post .post-body th { color: var(--color-text-muted); }
+/* 移除文章页左侧的「ON THIS PAGE」目录（窄屏的 Contents 折叠条保留） */
+main article.post .post-main__toc { display: none; }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   文章页文末：上一篇 / 下一篇（chopstack 的 article-navigation 同款）
+   —— 顶线 + 2 列网格：左「Newer ← 标题」，右「Older → 标题」右对齐
+   ══════════════════════════════════════════════════════════════════ */
+.article-nav {
+  max-inline-size: calc(1128px + 2 * var(--page-margin));
+  margin: 24px auto 0;   /* 与上方 3 个按钮的间距：原 48px 减半 → 24px */
+  padding: 2rem var(--page-margin) 0;   /* 下方间距交给 Keep reading 的 margin-top（40px） */
+  border-block-start: 1px dashed var(--color-border);   /* 与首页分隔线同款虚线 */
+  font-family: "Geist Variable", Geist, Inter, "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+:root[data-theme="dark"] .article-nav { border-color: var(--color-border); }
+.article-nav__nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 24px;
+}
+.article-nav__link { display: block; text-decoration: none; color: #17171a; }
+:root[data-theme="dark"] .article-nav__link { color: var(--color-text); }
+.article-nav__link--next { text-align: right; }
+.article-nav__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b6b73;
+}
+:root[data-theme="dark"] .article-nav__eyebrow { color: var(--color-text-muted); }
+.article-nav__eyebrow .arrow { width: 0.62em; height: 0.62em; }
+.article-nav__title {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.0625rem;   /* 20px → 17px（−3px） */
+  font-weight: 600;
+  line-height: 1.375;
+  color: inherit;
+  transition: color 0.15s;
+}
+.article-nav__link:hover .article-nav__title { color: #1a4fa0; }
+.article-nav__link:hover .article-nav__eyebrow { color: #1a4fa0; }
+:root[data-theme="dark"] .article-nav__link:hover .article-nav__title,
+:root[data-theme="dark"] .article-nav__link:hover .article-nav__eyebrow { color: var(--color-accent); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .article-nav__link[rel="prev"]:hover .arrow { transform: translateX(-3px); }
+  .article-nav__link--next:hover .arrow { transform: translateX(3px); }
+}
+@media (max-width: 47.999rem) {
+  .article-nav__nav { grid-template-columns: 1fr; }
+  .article-nav__link--next { text-align: left; }
+}
+
+
+/* —— 文末 3 个按钮（PostTools）：去掉上方虚线，与正文底部间距 76px —— */
+main article.post .post-foot.post-foot {
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: calc(1128px + 2 * var(--page-margin));
+  padding-inline: var(--page-margin);
+  margin-inline: auto;
+  margin-block-start: 76px;   /* 正文底 → 按钮顶 = 76px */
+}
+main article.post .post-foot__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-l);
+  max-inline-size: none;
+  inline-size: 100%;
+  border-block-start: 0;      /* 移除按钮上方的虚线 */
+  padding-block-start: 0;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   文章页底部「Keep reading」（移植 chopstack 的「继续阅读」）
+   —— 标题 + 右侧细线，下面 3 篇：22px 粗标题 + 17px 灰色摘要，无图
+   ══════════════════════════════════════════════════════════════════ */
+.keep-reading {
+  box-sizing: border-box;
+  max-inline-size: calc(1128px + 2 * var(--page-margin));
+  padding: 0 var(--page-margin) 3rem;
+  margin: 40px auto 0;   /* 与上方 Newer/Older 区块间距 40px */
+  font-family: "Geist Variable", Geist, Inter, "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+.keep-reading__title {
+  display: flex;
+  align-items: center;
+  margin: 0 0 28px;
+  font-family: inherit;
+  font-size: 0.8125rem;   /* 17px → 13px（−4px） */
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);   /* 与页尾文字同款灰 */
+}
+.keep-reading__title::after {
+  content: "";
+  flex: 1 1 auto;
+  block-size: 0;
+  margin-inline-start: 16px;
+  border-block-start: 1px dashed var(--color-border);   /* 与首页分隔线同款虚线 */
+}
+:root[data-theme="dark"] .keep-reading__title { color: var(--color-text-muted); }
+.keep-reading__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.keep-reading__name {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.keep-reading__name a {
+  color: #17171a;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.keep-reading__name a:hover { color: #1a4fa0; }
+:root[data-theme="dark"] .keep-reading__name a { color: var(--color-text); }
+:root[data-theme="dark"] .keep-reading__name a:hover { color: var(--color-accent); }
+.keep-reading__excerpt {
+  margin: 6.4px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #6b6b73;
+}
+:root[data-theme="dark"] .keep-reading__excerpt { color: var(--color-text-muted); }
+
+
+/* —— 文章页标题区（标题 + 副标题/导语）左对齐，左缘与正文对齐（156） —— */
+main article.post .post-head.post-head {
+  max-inline-size: calc(1128px + 2 * var(--page-margin));
+  padding-inline: var(--page-margin);
+  margin-inline: auto;
+}
+main article.post .post-head__inner {
+  max-inline-size: none;
+  margin-inline: 0;
+  text-align: start;
+  justify-items: start;
+}
+main article.post .post-head .post-head__title,
+main article.post .post-head .post-head__standfirst {
+  text-align: start;
+  margin-inline: 0;
+}
+/* 副标题宽度与正文一致（取消模板的 34em = 685px 上限） */
+main article.post .post-head .post-head__standfirst { max-inline-size: none; }
+
+
+/* —— 副标题下的 Author + 日期：字体样式与颜色照搬标题上方的 TAGS（kicker） —— */
+main article.post .post-head__byline .meta {
+  font-family: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 10.672px;   /* 12.672 → 10.672（−2px） */
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+main article.post .post-head__byline .post-head__author,
+main article.post .post-head__byline .post-head__author a,
+main article.post .post-head__byline .post-head__dates,
+main article.post .post-head__byline .post-head__dates time {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+
+/* —— 副标题 → Author/日期 → 正文：两段间距统一为 42px —— */
+main article.post .post-head__byline.post-head__byline { margin-block-start: 26px; }   /* 16px grid gap + 26 = 42 */
+
+
+/* ══════════════════════════════════════════════════════════════════
+   Markdown 元素样式：移植 astro-tone（markdown-reference-v2）
+   mark / kbd / abbr / sub·sup / callout / footnotes / 标题锚点 # / 图注
+   ══════════════════════════════════════════════════════════════════ */
+main article.post .post-body mark {
+  background: none;
+  background-image: linear-gradient(transparent 62%, rgba(25, 124, 168, 0.22) 0);
+  color: inherit;
+  padding: 0 0.08em;
+}
+main article.post .post-body kbd {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--cs-mono);
+  font-size: 0.78em;
+  font-weight: 500;
+  line-height: 1.76;
+  letter-spacing: 0;
+  padding: 0 0.44em;
+  margin: 0 0.06em;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 6px;
+  background: #f2f2f2;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  color: #000000;
+  vertical-align: baseline;
+}
+:root[data-theme="dark"] main article.post .post-body kbd {
+  background: #23262e;
+  color: var(--color-text);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+main article.post .post-body abbr[title] {
+  text-decoration: underline dotted rgba(24, 31, 36, 0.62);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: help;
+}
+main article.post .post-body sub,
+main article.post .post-body sup { font-size: 0.833em; line-height: 0; }
+
+/* Callouts：透明底 + 2px 左竖线（note 蓝 / tip 绿 / warning 橙） */
+main article.post .post-body .callout {
+  --callout-tone: #197ca8;
+  margin-block: 24px 0;
+  padding: 12px 0 12px 20px;
+  border: 0;
+  border-inline-start: 2px solid var(--callout-tone);
+  border-radius: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.68;
+  color: rgba(24, 31, 36, 0.72);
+}
+main article.post .post-body .callout-tip { --callout-tone: #34c759; }
+main article.post .post-body .callout-warning { --callout-tone: #ff9500; }
+main article.post .post-body .callout-important { --callout-tone: #af52de; }
+main article.post .post-body .callout-caution { --callout-tone: #ff3b30; }
+main article.post .post-body .callout p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.76;
+  color: #000000;
+}
+main article.post .post-body .callout > * + * { margin-block-start: 0.6em; }
+main article.post .post-body .callout__title { color: var(--callout-tone); font-weight: 650; margin-block-end: 0.35em; }
+:root[data-theme="dark"] main article.post .post-body .callout { color: var(--color-text-muted); }
+:root[data-theme="dark"] main article.post .post-body .callout p { color: var(--color-text); }
+
+/* 脚注 */
+main article.post .post-body .footnotes,
+main article.post .post-body section[data-footnotes] {
+  margin-block-start: 24px;
+  padding: 0;
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+main article.post .post-body [data-footnotes] ol { padding-inline-start: 24px; }
+main article.post .post-body [data-footnotes] li { padding-inline-start: 4px; }
+main article.post .post-body [data-footnotes] li p { font-size: 16px; line-height: 1.76; }
+main article.post .post-body [data-footnote-backref] {
+  color: #197ca8;
+  text-decoration: none;
+  padding-inline: 4px;
+}
+
+/* 小节标题：前面加 01、02… 编号（同主站）；悬停时末尾出现灰色 # 锚点 */
+main article.post .post-body h2::before {
+  content: counter(chapter, decimal-leading-zero);
+  color: var(--chapter-num, #b3b3b3);
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-right: 12px;
+  vertical-align: 0.06em;
+}
+main article.post .post-body .heading-link {
+  margin-left: 8px;
+  color: #86868b;
+  font-size: 0.86em;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.2s;
 }
 @media (hover: hover) {
-  main a:hover img {
-    opacity: 0.85;
-  }
+  main article.post .post-body h2:hover .heading-link { opacity: 1; }
 }
-main a:focus-visible img {
-  opacity: 0.85;
-}
+main article.post .post-body .heading-link:focus-visible { opacity: 1; }
 
-/* Two halves on phones: the solid edges and one dashed line in the middle,
-   which two-up content (a project's facts) hangs on. */
-@media (max-width: 860px) {
-  .guides {
-    grid-template-columns: 1fr 1fr;
-  }
-  .guides span:nth-child(n + 3) {
-    display: none;
-  }
-  .guides span:nth-child(2) {
-    border-right: 1px solid var(--grid);
-  }
-  .grid {
-    grid-template-columns: 1fr;
-  }
-  .grid > * {
-    grid-column: 1 / -1 !important;
-  }
-}
-
-
-/* === 文章图片灯箱（参考 astro-tone 的 dialog.lightbox）================ */
-.lb-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;      /* 图片在上、图注紧贴其下 */
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 32px 24px;
-  background: rgb(6 6 6 / 0.84);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  opacity: 0;
-  transition: opacity 0.22s ease-out;
-}
-.lb-overlay[data-open="true"] { opacity: 1; }
-
-.lb-panel {
-  position: relative;
-  max-width: min(1160px, 92vw);
-  max-height: 82vh;
-  border-radius: 20px;
-  overflow: hidden;
-  transform: scale(0.96);
-  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
-  box-shadow: 0 30px 80px -24px rgb(0 0 0 / 0.75);
-  background: #111;
-}
-.lb-overlay[data-open="true"] .lb-panel { transform: scale(1); }
-
-.lb-panel img {
+/* 图片下方的斜体说明（caption） */
+main article.post .post-body p > img + em {
   display: block;
-  width: auto;
-  height: auto;
-  max-width: min(1160px, 92vw);
-  max-height: 82vh;
-  border: 0;
-  border-radius: 20px;
+  margin-block-start: 8px;
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.76;
+  color: rgba(24, 31, 36, 0.62);
 }
+:root[data-theme="dark"] main article.post .post-body p > img + em { color: var(--color-text-muted); }
 
-.lb-close {
+
+/* —— 文章正文图片灯箱（移植 astro-tone lightbox） —— */
+.lightbox {
+  border: 0;
+  padding: 0;
+  margin: auto;
+  background: transparent;
+  max-inline-size: min(1200px, 94vw);
+  max-block-size: 940px;
+  overflow: visible;
+  color: #fff;
+}
+.lightbox::backdrop { background: rgba(0, 0, 0, 0.88); }
+.lightbox-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.lightbox-img {
+  display: block;
+  max-inline-size: min(1160px, 90vw);
+  max-block-size: 860px;
+  inline-size: auto;
+  block-size: auto;
+  border-radius: 12px;
+  cursor: default;
+}
+.lightbox-caption {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--cs-sans);
+  font-size: 13px;
+  line-height: 1.625;
+  text-align: center;
+}
+.lightbox-close {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
+  top: -16px;
+  inset-inline-end: -16px;
+  z-index: 1;
+  inline-size: 36px;
+  block-size: 36px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 0.22);
-  background: rgb(0 0 0 / 0.42);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  font-size: 18px;
-  line-height: 1;
   cursor: pointer;
-  transition: background-color 0.18s ease-out, border-color 0.18s ease-out;
+  transition: background 0.15s;
 }
-.lb-close:hover {
-  background: rgb(0 0 0 / 0.65);
-  border-color: rgb(255 255 255 / 0.45);
+.lightbox-close:hover { background: rgba(255, 255, 255, 0.28); }
+.lightbox-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+
+/* —— 标题上方的标签：文字颜色与首页文章列表日期行同灰（oklch(0.445 0.03 265) = --color-text-muted） —— */
+main article.post .post-head .post-head__tags .tag { color: var(--color-text-muted); border-style: dashed; min-block-size: 2.25rem; }   /* 灰字 + 虚线边框 + 36px 高 */
+main article.post .post-head .post-head__tags .tag:hover { color: var(--color-accent); }
+main article.post .post-head .post-head__tags.post-head__tags { margin-block-end: 8px; }   /* 与标题间距 +8px */
+
+
+/* —— 正文下方的 3 个 Post tools 按钮：字体颜色与虚框与标题上方的标签一致 —— */
+main article.post .post-tools__button {
+  color: var(--color-text-muted);
+  border-style: dashed;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.25rem;       /* 36px（原 32px） */
+  padding: 0.25em 0.8em;
+}
+main article.post .post-tools__button:hover { color: var(--color-accent); border-color: var(--color-accent); }
+
+
+/* —— 按钮下方虚线：长度与页尾/首页分隔线一致 = 1128（156→1284），不随 1160 外框 —— */
+main .article-nav.article-nav {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+main .article-nav__nav {
+  border-block-start: 1px dashed var(--color-border);
+  padding-block-start: 32px;
 }
 
-.lb-caption {
-  margin: 0;
-  text-align: center;
-  color: rgb(255 255 255 / 0.72);
-  font-size: 0.875rem;
-  line-height: 1.5;
+
+/* —— 作者头像：放大裁切图内内容，裁掉原图左右两侧的竖线 —— */
+main article.post .post-head__byline .post-head__avatar {
+  object-view-box: inset(9% 9% 9% 9%);
+  object-position: 50% 47%;
 }
 
-body.lb-locked { overflow: hidden; }
+
+/* —— 首页页尾 TAGS 区块：套用按钮同款样式（灰字、虚框、32px 高、8px 间距） —— */
+body.is-home .section--topics .topics__list { gap: 16px 8px; }   /* 行间（上下）8 → 16px，列间保持 8px */
+body.is-home .section--topics .topics__list .tag {
+  min-block-size: 2.25rem;   /* 36px */
+  padding: 0.25em 0.8em;
+  font-size: var(--step--2);
+  color: var(--color-text-muted);
+  border-style: dashed;
+}
+body.is-home .section--topics .topics__list .tag:hover { color: var(--color-accent); border-color: var(--color-accent); }
+
+
+
+/* —— Keep reading 每条：摘要右侧「Read more」+ 箭头（照首页文章列表同款） —— */
+.keep-reading__row { margin-top: 6.4px; display: flex; flex-direction: column; align-items: stretch; }
+.keep-reading__row .keep-reading__excerpt { margin: 0; }   /* 摘要宽度保持 1128 满栏不变 */
+.keep-reading__more {
+  align-self: flex-end;          /* 另起一行，靠右对齐 */
+  margin-block-start: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15.2px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.keep-reading__more-arrow {
+  inline-size: 0.7em;
+  block-size: 0.7em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s ease-out;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .keep-reading__card:hover .keep-reading__more-arrow { transform: translateX(3px); }
+  .keep-reading__card:hover .keep-reading__more { color: var(--color-accent); }
+}
+
+
+/* —— /blog/ 列表行标题与首页文章列表一致（Fraunces 27px/520，同 --font-display 规格） —— */
+main .blog-list__rows .post-card.post-card--row .post-card__title.post-card__title,
+main .tag-rows .post-card.post-card--row .post-card__title.post-card__title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-variation-settings: "opsz" var(--opsz-display);
+  font-style: var(--display-style);
+  font-size: calc(var(--step-3) - 13px);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-display);
+}
+
+
+/* —— /blog/ 简介卡片：副标题字号减半；TAGS 移到标题组右侧并右对齐 —— */
+.page-head.page-head--blog .page-head__inner {
+  max-inline-size: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-l);
+  align-items: start;
+}
+.page-head.page-head--blog .page-head__inner > * { grid-column: 1; }
+.page-head.page-head--blog .page-head__inner > .tag-list {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: end;
+  justify-self: end;
+  justify-content: flex-end;
+  max-inline-size: 34rem;
+  margin-block-start: 0;
+}
+.page-head.page-head--blog .lede { font-size: 14.56px; }   /* 29.12px → 14.56px（减半） */
+@media (max-width: 64rem) {
+  /* 窄屏：TAGS 回到标题下方（左对齐），避免挤压标题 */
+  .page-head.page-head--blog .page-head__inner { grid-template-columns: minmax(0, 1fr); }
+  .page-head.page-head--blog .page-head__inner > .tag-list {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    justify-content: flex-start;
+    max-inline-size: none;
+    margin-block-start: var(--space-xs);
+  }
+}
+
+
+/* —— /blog/ 简介卡片 TAGS：样式照文章内容页标题上方的标签（灰字 + 虚框） —— */
+.page-head.page-head--blog .tag-list .tag {
+  color: var(--color-text-muted);
+  border-style: dashed;
+}
+.page-head.page-head--blog .tag-list .tag:hover { color: var(--color-accent); border-color: var(--color-accent); }
+
+
+/* —— /blog/ 列表末条：去掉底部虚线（主站行间无虚线，避免分页器上方多一条线） —— */
+main .blog-list__rows .post-card.post-card:last-child,
+main .tag-rows .post-card.post-card:last-child { border-bottom: 0; }
+
+
+/* —— Itinerary 列表分页器：与上方列表间距 82px（与 /blog/ 视觉一致） —— */
+main .it-page .pager { margin-block-start: 82px; }
+
+
+/* —— 首页简介卡片右侧 5 个圆形社交图标：外框实线 → 虚线（保持圆形） —— */
+.masthead__socials a.social-btn { border-style: dashed; border-radius: 9999px; }
