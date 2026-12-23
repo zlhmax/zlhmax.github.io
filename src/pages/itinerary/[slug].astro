@@ -105,15 +105,23 @@ const others = (await getCollection("itinerary"))
     letter-spacing: -0.02em;
     color: var(--tone-text);
   }
+  /* 与首页「All journal」(.text-link) 同款：Instrument Sans / --step--1 / 530 / 下划线 + 浅色线 */
   .it-more__all {
     grid-column: 3 / 5;
     justify-self: end;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    color: var(--color-accent);
-    font-weight: 600;
-    text-decoration: none;
+    gap: 0.4em;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: var(--weight-ui-medium);
+    color: var(--tone-text);
+    text-decoration: underline;
+    text-decoration-color: var(--tone-line-strong);
+  }
+  .it-more__all:hover {
+    color: var(--tone-accent);
+    text-decoration-color: currentColor;
   }
   .it-more__all svg {
     width: 0.7em;

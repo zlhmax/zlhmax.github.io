@@ -9,7 +9,6 @@
    data-theme before the first paint, so nothing flashes). */
 :root {
   color-scheme: light dark;
-  --chapter-num: #b3b3b3;
 }
 
 :root[data-theme="light"] {
@@ -18,7 +17,6 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --chapter-num: #6b6b6b;
 }
 
 /* ── Reset ──────────────────────────────────────────────────────────────── */
@@ -1333,16 +1331,17 @@ main article.post .post-main__toc { display: none; }
 .article-nav__eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
-  font-size: 1.0625rem;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #6b6b73;
+  gap: 0.3em;
+  /* 与首页文章列表「Read more」(.post-card__more) 同款：Source Sans 3 / 15.2px / 400 / 灰字 / 不大写 */
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15.2px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text-muted);
 }
-:root[data-theme="dark"] .article-nav__eyebrow { color: var(--color-text-muted); }
-.article-nav__eyebrow .arrow { width: 0.62em; height: 0.62em; }
+.article-nav__eyebrow .arrow { width: 0.7em; height: 0.7em; }
 .article-nav__title {
   display: block;
   margin-top: 8px;
@@ -1353,7 +1352,7 @@ main article.post .post-main__toc { display: none; }
   transition: color 0.15s;
 }
 .article-nav__link:hover .article-nav__title { color: #1a4fa0; }
-.article-nav__link:hover .article-nav__eyebrow { color: #1a4fa0; }
+.article-nav__link:hover .article-nav__eyebrow { color: var(--color-accent); }
 :root[data-theme="dark"] .article-nav__link:hover .article-nav__title,
 :root[data-theme="dark"] .article-nav__link:hover .article-nav__eyebrow { color: var(--color-accent); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -1589,7 +1588,7 @@ main article.post .post-body [data-footnote-backref] {
 /* 小节标题：前面加 01、02… 编号（同主站）；悬停时末尾出现灰色 # 锚点 */
 main article.post .post-body h2::before {
   content: counter(chapter, decimal-leading-zero);
-  color: var(--chapter-num, #b3b3b3);
+  color: #197ca8;   /* 与正文超链接同款蓝色 */
   font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 0.6em;
   font-weight: 600;
