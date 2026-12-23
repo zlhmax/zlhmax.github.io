@@ -1,0 +1,65 @@
+---
+import ReadingLayout from "../layouts/ReadingLayout.astro";
+import { formatShortDate, displayTitle, excerpt, getPosts, postHref, type Post } from "../lib/posts";
+import { site } from "../consts";
+
+const posts = await getPosts();
+const years = new Map<number, Map<number, Post[]>>();
+for (const post of posts) {
+  const y = post.data.pubDate.getUTCFullYear();
+  const m = post.data.pubDate.getUTCMonth() + 1;
+  if (!years.has(y)) years.set(y, new Map());
+  const months = years.get(y)!;
+  if (!months.has(m)) months.set(m, []);
+  months.get(m)!.push(post);
+}
+const pad = (n: number) => String(n).padStart(2, "0");
+const yKeys = [...years.keys()];
+let first = true;
+---
+<ReadingLayout title={`Journal · ${site.name}`} active="journal" pageTitle="Journal" description={site.description}>
+  {yKeys.map((y) => (
+    <div id={`year-${y}`} class="archive-year">
+      {[...years.get(y)!.keys()].map((m) => (
+        <section id={`month-${y}-${pad(m)}`} class="archive-month" aria-labelledby={`label-${y}-${pad(m)}`}>
+          <h2 id={`label-${y}-${pad(m)}`}>{y} · {pad(m)}</h2>
+          <ul class="entry-list">
+            {years.get(y)!.get(m)!.map((post) => (
+              <li>
+                <a href={postHref(post)}>
+                  <time datetime={`${y}-${pad(m)}-${pad(post.data.pubDate.getUTCDate())}`}>{formatShortDate(post.data.pubDate)}</time>
+                  {post.data.title?.trim()
+                    ? <span>{displayTitle(post)}</span>
+                    : <span class="archive-excerpt">{excerpt(post)}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  ))}
+
+  <Fragment slot="side">
+    <nav class="archive-nav" aria-label="按月查找">
+      {yKeys.map((y) => (
+        <>
+          <h2>{y}</h2>
+          <div>
+            {[...years.get(y)!.keys()].map((m) => {
+              const current = first ? "location" : undefined;
+              first = false;
+              return <a href={`#month-${y}-${pad(m)}`} aria-label={`${y} 年 ${pad(m)} 月`} aria-current={current}>{pad(m)}</a>;
+            })}
+          </div>
+        </>
+      ))}
+    </nav>
+    <div class="journal-comic" role="img" aria-label="四格漫画里，戴帽子的小狗切了一块派，端起来看了看，放在一旁继续睡觉。">
+      <img src="/assets/journal-1.webp" width="976" height="476" loading="lazy" alt="" />
+      <img src="/assets/journal-2.webp" width="976" height="476" loading="lazy" alt="" />
+    </div>
+  </Fragment>
+
+  <script slot="head" is:inline src="/assets/journal.js" defer></script>
+</ReadingLayout>

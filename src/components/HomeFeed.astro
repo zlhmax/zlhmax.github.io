@@ -1,0 +1,35 @@
+---
+import { PAGE_SIZE } from "../consts";
+import { formatDate, postHref, summary, type Post } from "../lib/posts";
+import Pagination from "./Pagination.astro";
+
+interface Props { posts: Post[]; page: number }
+const { posts, page } = Astro.props;
+const slice = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+const total = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+---
+<section class="home-feed" aria-label="文章列表">
+  <div class="notes">
+    {slice.map((post) => {
+      const title = post.data.title?.trim();
+      const date = post.data.pubDate;
+      return (
+        <article class="note" id={`post-${post.id}`}>
+          <header class="note-meta">
+            {title ? (
+              <h2 class="note-title">
+                <a href={postHref(post)}>{title}<span class="title-date"> · <time class="post-date" datetime={date.toISOString()}>{formatDate(date)}</time></span></a>
+              </h2>
+            ) : (
+              <h2 class="date-heading">
+                <a href={postHref(post)}><time class="post-date" datetime={date.toISOString()}>{formatDate(date)}</time></a>
+              </h2>
+            )}
+          </header>
+          <div class="note-body"><p>{summary(post, 400)}</p></div>
+        </article>
+      );
+    })}
+  </div>
+  {total > 1 && <Pagination current={page} total={total} />}
+</section>

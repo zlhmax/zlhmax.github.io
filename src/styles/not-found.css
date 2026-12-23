@@ -1,0 +1,155 @@
+/* A television test card. The grid and the registration marks share a pitch. */
+.not-found-page {
+  --signal: color-mix(in srgb, var(--ink) 58%, var(--paper));
+  --grid: color-mix(in srgb, var(--ink) 31%, var(--paper));
+  --column: 10%;
+  --row: calc(100% / 6);
+  --label-x: 20%;
+  --edge: max(8px, 1.45svh);
+  --target: min(10vw, 17svh);
+  --dial: max(230px, min(69svh, 58vw));
+  --line-paint: linear-gradient(var(--signal) 0 0);
+  padding: var(--edge) max(8px, 1.35vw);
+}
+.not-found-page main {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: max(304px, 100svh - 2 * var(--edge));
+  border: 1px solid var(--signal);
+  border-radius: 3.8vmin;
+  background:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px) center / var(--column) 100%,
+    linear-gradient(var(--grid) 1px, transparent 1px) center / 100% var(--row);
+}
+
+/* The central stack masks just the intersection of the crosshairs. */
+.signal-dial {
+  display: grid;
+  place-items: center;
+  width: var(--dial);
+  aspect-ratio: 1;
+  position: relative;
+  border: 1px solid var(--signal);
+  border-radius: 50%;
+  background:
+    var(--line-paint) center / 1px 100% no-repeat,
+    var(--line-paint) center / 100% 1px no-repeat var(--paper);
+  text-align: center;
+}
+.signal-dial::before {
+  content: '';
+  position: absolute;
+  inset: 14.645%; /* Inscribed square, (1 - 1/√2) / 2 */
+  border: 1px solid var(--signal);
+  pointer-events: none;
+}
+.signal-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 40%;
+  gap: calc(var(--dial) * .016);
+  padding-block: calc(var(--dial) * .02);
+  background: var(--paper);
+}
+.signal-dial .home-art { width: 100%; }
+.not-found-code {
+  margin: 0;
+  font-size: calc(var(--dial) * .14);
+  letter-spacing: -.06em;
+  line-height: 1;
+}
+.signal-dial .back-link {
+  font-size: clamp(12px, calc(var(--dial) * .024), 18px);
+  gap: .4em;
+}
+.signal-label, .not-found-copyright {
+  position: absolute;
+  font: clamp(10px, calc(var(--dial) * .021), 16px) / 1.35 ui-monospace, Menlo, monospace;
+  text-align: center;
+  background: var(--paper);
+}
+.signal-label {
+  top: 50%;
+  letter-spacing: .09em;
+  padding: .25em;
+}
+.signal-label del { color: var(--muted); text-decoration: line-through var(--ink) .1em; }
+.signal-label ins { text-decoration: none; }
+.signal-label:first-of-type { left: var(--label-x); translate: -50% -50%; }
+.signal-label:last-of-type { right: var(--label-x); translate: 50% -50%; }
+.signal-label:is(:hover, :focus-visible) ins { text-decoration: underline; }
+.not-found-copyright {
+  bottom: calc(var(--row) / 4);
+  translate: 0 50%;
+  padding-inline: .7em;
+  color: var(--muted);
+  font-size: clamp(10px, .8vw, 14px);
+}
+
+/* Corner targets and the two strips of ten calibration marks. */
+.signal-side {
+  position: absolute;
+  inset-block: 0;
+  width: var(--target);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.signal-side:first-child { left: calc(var(--column) * .92 - var(--target) / 2); }
+.signal-side:nth-child(2) { right: calc(var(--column) * .92 - var(--target) / 2); }
+.signal-side::before, .signal-side::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--signal);
+  border-radius: 50%;
+  background:
+    var(--line-paint) center / 1px 85% no-repeat,
+    var(--line-paint) center / var(--cross, 85%) 1px no-repeat var(--paper);
+}
+.signal-side::before { top: var(--row); translate: 0 -50%; }
+.signal-side::after { bottom: var(--row); translate: 0 50%; }
+.signal-side:first-child::after, .signal-side:nth-child(2)::before { --cross: 0%; }
+.signal-side span {
+  width: 100%;
+  aspect-ratio: 7;
+  border: 1px solid var(--signal);
+  padding-block: 1.5%;
+  background:
+    linear-gradient(90deg, var(--paper) 11%, var(--signal) 11% calc(11% + 1px),
+      transparent 0 calc(89% - 1px), var(--signal) 0 89%, var(--paper) 0),
+    linear-gradient(var(--signal) 1px, transparent 1px calc(100% - 1px), var(--signal) 0);
+  background-color: var(--paper);
+  background-size: 10% 100%;
+  background-origin: content-box;
+  background-repeat: repeat-x;
+}
+@media (max-aspect-ratio: 3/2), (max-width: 860px) {
+  .not-found-page { --column: 12.5%; --target: 12vmin; --label-x: calc(var(--column) * .92); }
+  .signal-label { top: calc(50% - var(--target) * .13); }
+  .signal-side span { translate: 0 max(22px, var(--target) * .26); }
+}
+@media (max-aspect-ratio: 6/5) {
+  .not-found-page { --column: calc(100% / 6); --target: 16vmin; --dial: max(230px, min(67svh, 74vw)); }
+  .signal-label { --label-x: calc((100% - var(--dial)) / 4); top: 50%; }
+  .signal-label:first-of-type { rotate: -90deg; }
+  .signal-label:last-of-type { rotate: 90deg; }
+  .signal-side span { display: none; }
+}
+@media (max-aspect-ratio: 3/4), (max-aspect-ratio: 6/5) and (max-width: 480px) {
+  .signal-label { white-space: nowrap; }
+  .signal-label br { display: none; }
+}
+@media (max-aspect-ratio: 3/4) {
+  .not-found-page { --column: 25%; --row: 12.5%; --target: min(21vw, 14svh); --dial: 82vw; }
+  .signal-label { font-size: clamp(10px, 2.7vw, 14px); }
+  .signal-side span {
+    position: absolute;
+    display: block;
+    top: calc(var(--row) / 4);
+    translate: 0 -50%;
+  }
+}

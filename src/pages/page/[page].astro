@@ -1,0 +1,25 @@
+---
+import ReadingLayout from "../../layouts/ReadingLayout.astro";
+import HomeFeed from "../../components/HomeFeed.astro";
+import RecentPosts from "../../components/RecentPosts.astro";
+import { getPosts } from "../../lib/posts";
+import { PAGE_SIZE, site } from "../../consts";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const total = Math.ceil(posts.length / PAGE_SIZE);
+  return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({ params: { page: String(i + 2) } }));
+}
+
+const posts = await getPosts();
+const page = Number(Astro.params.page);
+const slice = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+---
+<ReadingLayout title={`第 ${page} 页 · ${site.name}`} active="home" isHome>
+  <HomeFeed posts={posts} page={page} />
+  <Fragment slot="side">
+    {slice.length === 0 && <p class="empty"><p>没有更多文章了。</p></p>}
+    <RecentPosts posts={slice} mode="anchors" limit={5} />
+  </Fragment>
+  <script slot="head" is:inline src="/assets/post-transition.js" defer></script>
+</ReadingLayout>

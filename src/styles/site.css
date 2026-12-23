@@ -1,0 +1,721 @@
+/* 本站定制：SVG 字标尺寸微调（lhzhang）、导航间距、About 头像、首页列表排版等 */
+
+/* 字标是 SVG（viewBox 0 0 7245 1932，宽高比 3.75）：把 --mark-width 由 31.25vw 微调为 29.4vw，
+   使字标 x-height 与原参考站 standpie 字标一致（1440 视口：宽约 305px、高约 81px、x-height≈47px） */
+@media (min-width: 961px) {
+  .reading-index {
+    /* 字标再缩到 0.618 倍：29.4vw × 0.618 = 18.17vw（上限 448 × 0.618 ≈ 277px）
+       1440 视口下字标约 188×50px（x-height ≈ 29px） */
+    --mark-width: min(18.17vw, 277px);
+  }
+}
+@media (max-width: 960px) {
+  .reading-index {
+    /* 手机端同步 ×0.618：57vw → 35.2vw，上限 332 → 205px */
+    --mark-width: min(35.2vw, 205px);
+  }
+}
+
+/* About 页头像（原站 intro 圆形 lh 头像） */
+.about-portrait {
+  display: block;
+  width: clamp(108px, 15vw, 164px);
+  height: auto;
+  border-radius: 50%;
+  margin-bottom: clamp(20px, 2.8vw, 38px);
+}
+
+/* 导航加入 Itinerary（5 项 + 主题按钮）后，收紧间距以免溢出色栏 / 窄屏 */
+@media (min-width: 961px) {
+  .site-nav {
+    gap: clamp(9px, 1.6vw - 6px, 22px);
+  }
+}
+@media (max-width: 560px) {
+  .site-nav {
+    gap: clamp(8px, 3vw, 18px);
+  }
+}
+
+/* About 为当前页时，隐藏外链箭头，只保留当前页标记 ↓（避免 About↗↓） */
+.site-nav a[aria-current] svg {
+  display: none;
+}
+
+/* —— 首页文章列表：标题 / 摘要 / 日期 沿用原站 lhzhang.cn 的字体样式、字号与颜色 ——
+   标题：Fraunces Variable / 520 / opsz 96 / calc(clamp(1.6rem,1.3rem+1.4vw,2.5rem) − 13px) / lh 1.12 / ls -0.018em（≤48rem 时 22px/600/1.22/-0.01em）
+   摘要：Source Sans 3 Variable / 18px / 400 / lh 1.6；颜色配对与日/夜同原站（--home-ink / --home-muted） */
+:root {
+  --home-ink: oklch(0.225 0.03 265);
+  --home-muted: oklch(0.445 0.03 265);
+}
+:root[data-theme="night"] {
+  --home-ink: oklch(0.94 0.015 90);
+  --home-muted: oklch(0.765 0.02 90);
+}
+.home-feed .note-title {
+  /* 原站 <html lang="en">：Fraunces 缺中文时 Chromium 回退到无衬线的 Noto Sans SC/雅黑；
+     新站 lang="zh-CN" 会回退到宋体（SimSun），所以这里显式把中文回退字体钉成与原站一致 */
+  font-family: "Fraunces Variable", "Iowan Old Style", Georgia, "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-weight: 520;
+  font-variation-settings: "opsz" 96;
+  font-size: calc(clamp(1.6rem, 1.3rem + 1.4vw, 2.5rem) - 13px);
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+  color: var(--home-ink);
+}
+.home-feed .note-title a {
+  color: inherit;
+}
+.home-feed .note-title .title-date {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15.2px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: normal;
+  font-variation-settings: normal;
+  color: var(--home-muted);
+}
+.home-feed .note-body p {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.95; /* 行高按参考站 standpie 首页摘要：1.95（18px → 35.1px） */
+  letter-spacing: normal;
+  font-variation-settings: "opsz" 18;
+  color: var(--home-muted);
+}
+@media (max-width: 960px) {
+  .home-feed .note-body p {
+    line-height: 1.85; /* 参考站窄屏（≤960）摘要行高 1.85 */
+  }
+}
+@media (max-width: 48rem) {
+  .home-feed .note-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* 站名字标后面的横线：改为与页脚一致的样式（1px dashed var(--line)） */
+.reading-index::after {
+  border-top: 1px dashed var(--line);
+}
+@media (max-width: 960px) {
+  .reading-index {
+    border-bottom: 1px dashed var(--line);
+  }
+}
+
+/* —— 文章详情页标题下的 Author 区（移植原站 post-head__byline）——
+   头像 40px 圆形 + Written by(10px/400 灰) / lhZhang(13px/650) + 竖线 + Published 日期 / 阅读时长(12px/400，带图标) */
+.post-head__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-block-start: 26px;
+  text-align: start;
+  font-family: "Inter Tight Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: normal;
+  color: var(--home-ink);
+}
+.post-head__avatar {
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-view-box: inset(9% 9% 9% 9%);
+  object-position: 50% 47%;
+}
+.post-head__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.post-head__author-text {
+  display: grid;
+  gap: 2px;
+}
+.post-head__author-label {
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--home-muted);
+}
+.post-head__author-name {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--home-ink);
+}
+.post-head__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0 0 0 24px;
+  border-inline-start: 1px solid var(--line);
+  list-style: none;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--home-ink);
+}
+.post-head__fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6.4px;
+  margin: 0;
+  padding: 0;
+}
+.post-head__fact-icon {
+  inline-size: 1em;
+  block-size: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--home-muted);
+}
+@media (max-width: 47.999rem) {
+  .post-head__facts {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
+
+/* 文章详情页标题：与首页文章列表标题同款（Fraunces Variable / 520 / opsz 96 / 同一字号公式 / lh 1.12 / ls -0.018em） */
+.note-detail .note-title {
+  font-family: "Fraunces Variable", "Iowan Old Style", Georgia, "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-weight: 520;
+  font-variation-settings: "opsz" 96;
+  font-size: calc(clamp(1.6rem, 1.3rem + 1.4vw, 2.5rem) - 13px);
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+  color: var(--home-ink);
+}
+@media (max-width: 48rem) {
+  .note-detail .note-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   文章详情页正文：Markdown 元素样式照原站 lhzhang.cn 的 post-body
+   （Source Sans 3 20px/1.8 + headings 22/650/编号、链接 #197ca8、引用左蓝线、
+    行内代码、深色代码块 + 语言标签/Copy、表格、图片圆角 + 边框、kbd/mark/abbr/callout）
+   ══════════════════════════════════════════════════════════════════ */
+.note-detail {
+  --cs-sans: "Geist Variable", Geist, Inter, "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --cs-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Consolas, Menlo, monospace;
+}
+.note-detail .note-body {
+  display: block;
+  counter-reset: chapter;
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 18px;   /* 与首页文章列表摘要一致（原 20px） */
+  line-height: 1.8;
+  letter-spacing: normal;
+  font-weight: 400;
+  color: var(--home-muted); /* 与首页摘要同色（原 rgba(23,23,26,.92)） */
+  font-variation-settings: "opsz" 18;
+  word-break: normal;
+  overflow-wrap: break-word;
+  /* 代码块语法着色（astro-tone 深色代码块）*/
+  --astro-code-background: #1c2029;
+  --astro-code-foreground: #deebf8;
+  --astro-code-token-comment: #7d8fa3;
+  --astro-code-token-constant: #6cb6ff;
+  --astro-code-token-function: #dcbdfb;
+  --astro-code-token-keyword: #f47067;
+  --astro-code-token-link: #96d0ff;
+  --astro-code-token-punctuation: #aebdcc;
+  --astro-code-token-string: #96d0ff;
+  --astro-code-token-string-expression: #96d0ff;
+}
+:root[data-theme="night"] .note-detail .note-body {
+  color: var(--home-muted); /* 夜晚同首页摘要（--home-muted 夜间值） */
+}
+.note-detail .note-body :is(p, ul, ol, blockquote, pre, hr, table, figure) {
+  margin-block-end: 0;
+  margin-inline: 0;
+}
+.note-detail .note-body > * + * { margin-block-start: 24px; }
+.note-detail .note-body > :first-child { margin-block-start: 0; }
+.note-detail .note-body > :is(h1, h2, h3, h4) { margin-block-start: 48px; }
+.note-detail .note-body > :is(h1, h2, h3, h4) + * { margin-block-start: 12px; }
+.note-detail .note-body :is(p, ul, ol) { color: inherit; text-align: start; }
+.note-detail .note-body :is(ul, ol) { padding-inline-start: 24px; }
+.note-detail .note-body li { margin: 0; padding-inline-start: 4px; }
+.note-detail .note-body ul { list-style: disc outside; }
+.note-detail .note-body ol { list-style: decimal outside; }
+.note-detail .note-body li::marker { content: normal; color: currentColor; }
+.note-detail .note-body :is(h2, h3, h4) {
+  font-family: inherit;
+  font-weight: 650;
+  line-height: 1.24;
+  letter-spacing: normal;
+  color: #000000;
+  text-align: start;
+  text-wrap: pretty;
+  scroll-margin-top: 5rem;
+  font-variation-settings: normal;
+  margin-block-end: 0;
+}
+:root[data-theme="night"] .note-detail .note-body :is(h2, h3, h4) { color: var(--ink); }
+.note-detail .note-body h2 { font-size: 22px; counter-increment: chapter 1; }
+.note-detail .note-body h2::before {
+  content: counter(chapter, decimal-leading-zero);
+  color: #197ca8;
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-right: 12px;
+  vertical-align: 0.06em;
+}
+.note-detail .note-body h3 { font-size: 19px; }
+.note-detail .note-body h4 { font-size: 17px; font-weight: 600; }
+.note-detail .note-body .heading-link {
+  margin-left: 8px;
+  color: #86868b;
+  font-size: 0.86em;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+@media (hover: hover) {
+  .note-detail .note-body h2:hover .heading-link { opacity: 1; }
+}
+.note-detail .note-body .heading-link:focus-visible { opacity: 1; }
+.note-detail .note-body a {
+  color: #197ca8;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.note-detail .note-body a:hover { color: #146186; }
+.note-detail .note-body strong { font-weight: 600; }
+.note-detail .note-body hr {
+  border: 0;
+  border-top: 1px solid rgba(60, 60, 67, 0.29);
+  margin-block: 48px;
+}
+.note-detail .note-body blockquote {
+  border-inline-start: 2px solid #197ca8;
+  font-family: inherit;
+  font-size: 16px;
+  font-style: normal;
+  line-height: 1.72;
+  color: inherit;
+  padding: 8px 0 8px 20px;
+  border-radius: 0;
+}
+.note-detail .note-body blockquote::before { content: none; }
+.note-detail .note-body blockquote p { font-size: inherit; color: inherit; margin: 0; text-align: start; }
+.note-detail .note-body blockquote > * + * { margin-block-start: 12px; }
+.note-detail .note-body img {
+  cursor: zoom-in;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: none;
+  border-radius: 10px;
+  border: 1px solid rgba(60, 60, 67, 0.21);
+  margin: 0;
+}
+.note-detail .note-body p:has(> img) {
+  display: grid;
+  justify-items: center;
+  margin-inline: 0;
+}
+.note-detail .note-body p:has(> img) > em { text-align: center; }
+.note-detail .note-body p > img + em {
+  display: block;
+  margin-block-start: 8px;
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.76;
+  color: rgba(24, 31, 36, 0.62);
+}
+.note-detail .note-body figcaption {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: rgba(24, 31, 36, 0.62);
+}
+:root[data-theme="night"] .note-detail .note-body figcaption { color: var(--muted); }
+.note-detail .note-body :not(pre) > code {
+  background: rgba(25, 124, 168, 0.07);
+  font-family: var(--cs-mono);
+  border: 0;
+  border-radius: 5px;
+  padding: 1.1px 4.75px;
+  font-size: 0.86em;
+  font-weight: 400;
+  color: #030f14;
+}
+:root[data-theme="night"] .note-detail .note-body :not(pre) > code { color: var(--ink); }
+.note-detail .note-body > .code-wrap { position: relative; margin-block: 24px 0; }
+.note-detail .note-body pre {
+  margin: 0;
+  padding: 36px 16px 16.8px;
+  background: #1c2029 !important;
+  border: 1px solid rgba(222, 235, 248, 0.11);
+  border-radius: 9px;
+  font-family: var(--cs-mono);
+  font-size: 12px;
+  line-height: 1.62;
+  color: #deebf8;
+  position: relative;
+  white-space: pre;
+  overflow-x: auto;
+}
+.note-detail .note-body pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-family: var(--cs-mono);
+  font-size: 12px;
+  line-height: 1.62;
+  color: #deebf8;
+}
+.note-detail .note-body .code-wrap::after {
+  content: attr(data-language);
+  position: absolute;
+  top: 11px;
+  inset-inline-start: 16px;
+  font-family: var(--cs-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: #aebdcc;
+  pointer-events: none;
+}
+.note-detail .note-body .copy-code {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 10px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--cs-sans);
+  font-size: 12px;
+  font-weight: 530;
+  color: #aebdcc;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s, color 0.15s;
+}
+.note-detail .note-body .code-wrap:hover .copy-code,
+.note-detail .note-body .code-wrap .copy-code:focus-visible { opacity: 1; color: #deebf8; }
+.note-detail .note-body table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.76;
+}
+.note-detail .note-body :is(th, td) {
+  border-bottom: 1px solid rgba(60, 60, 67, 0.21);
+  border-top: 0;
+  border-inline: 0;
+  text-align: start;
+  padding: 12px 16px;
+  background: transparent;
+}
+.note-detail .note-body th {
+  letter-spacing: normal;
+  text-transform: none;
+  color: rgba(24, 31, 36, 0.72);
+  font-size: 13px;
+  font-weight: 600;
+}
+.note-detail .note-body td { color: inherit; }
+:root[data-theme="night"] .note-detail .note-body th { color: var(--muted); }
+.note-detail .note-body mark {
+  background: none;
+  background-image: linear-gradient(transparent 62%, rgba(25, 124, 168, 0.22) 0);
+  color: inherit;
+  padding: 0 0.08em;
+}
+.note-detail .note-body kbd {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--cs-mono);
+  font-size: 0.78em;
+  font-weight: 500;
+  line-height: 1.76;
+  letter-spacing: 0;
+  padding: 0 0.44em;
+  margin: 0 0.06em;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 6px;
+  background: #f2f2f2;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  color: #000000;
+  vertical-align: baseline;
+}
+:root[data-theme="night"] .note-detail .note-body kbd {
+  background: #23262e;
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.note-detail .note-body abbr[title] {
+  text-decoration: underline dotted rgba(24, 31, 36, 0.62);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: help;
+}
+.note-detail .note-body :is(sub, sup) { font-size: 0.833em; line-height: 0; }
+.note-detail .note-body .callout {
+  --callout-tone: #197ca8;
+  margin-block: 24px 0;
+  padding: 12px 0 12px 20px;
+  border: 0;
+  border-inline-start: 2px solid var(--callout-tone);
+  border-radius: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.68;
+  color: rgba(24, 31, 36, 0.72);
+}
+.note-detail .note-body .callout-tip { --callout-tone: #34c759; }
+.note-detail .note-body .callout-warning { --callout-tone: #ff9500; }
+.note-detail .note-body .callout-important { --callout-tone: #af52de; }
+.note-detail .note-body .callout-caution { --callout-tone: #ff3b30; }
+.note-detail .note-body .callout p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.76;
+  color: #000000;
+}
+.note-detail .note-body .callout > * + * { margin-block-start: 0.6em; }
+.note-detail .note-body .callout__title { color: var(--callout-tone); font-weight: 650; margin-block-end: 0.35em; }
+:root[data-theme="night"] .note-detail .note-body .callout { color: var(--muted); }
+:root[data-theme="night"] .note-detail .note-body .callout p { color: var(--ink); }
+
+/* 文章详情页：Author 区（byline）与下方正文之间的空白加大一倍（19.8px → 39.6px） */
+.note-detail .note-meta:has(.post-head__byline) {
+  margin-block-end: calc(var(--paragraph-gap) * 2);
+}
+
+/* 右栏插画尺寸对齐参考站：style.css 里的 `.home-art > * { width: 100% }` 被 Astro 内联到 HTML 末尾，
+   覆盖了 journal.css 媒体查询里的 min(68%, 312px) —— 用更高的选择器权重改回来（桌面 68%/≤312px，窄屏 60%/≤220px） */
+@media (min-width: 961px) {
+  .home-art > .home-illustration,
+  .home-art > .nap-tail {
+    width: min(68%, 312px);
+  }
+}
+@media (max-width: 960px) {
+  .home-art > .home-illustration,
+  .home-art > .nap-tail {
+    width: min(60%, 220px);
+  }
+}
+
+/* —— 首页右栏：原站简介卡片右侧内容（中文短句 + 手写英文句 + 社交圆钮），放在导航下方 —— */
+.intro-note {
+  display: grid;
+  gap: 14px;
+  text-align: right;
+  justify-items: end;
+}
+.intro-note__lead {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.intro-note__note {
+  margin: 0;
+  font-family: "Caveat Variable", "Segoe UI", cursive;
+  font-size: 1.2rem; /* 15.2px → 19.2px（+4px） */
+  line-height: 1.3;
+  color: color-mix(in oklab, var(--muted) 75%, var(--paper));
+}
+.intro-note .intro-note__socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.intro-note .intro-note__socials li { margin: 0; }
+.intro-note .intro-note__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding-block: 0;
+  border: 1px dashed var(--line); /* 原站：`.masthead__socials a.social-btn { border-style: dashed }` */
+  border-radius: 9999px;
+  color: var(--muted);
+  line-height: 1;
+  transition: border-color 0.28s ease-out, color 0.28s ease-out, transform 0.28s ease-out;
+}
+.intro-note .intro-note__btn svg {
+  width: 42%;
+  height: 42%;
+  margin: 0;
+  fill: currentColor;
+  display: block;
+}
+.intro-note .intro-note__btn:hover,
+.intro-note .intro-note__btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-note .intro-note__btn:hover { transform: none; }
+}
+@media (max-width: 960px) {
+  .intro-note { text-align: left; justify-items: start; }
+  .intro-note .intro-note__socials { justify-content: flex-start; }
+}
+
+/* About 页三个小节标题 Expertise / Stack / Changelog：按原站 .section-heading 样式
+   （Fraunces Variable 520 / 22px / 行高 1 / 字距 -0.018em / opsz 96 / 现行文字色） */
+.about-sheet .note-body h2 {
+  font-family: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  font-size: 22px;
+  font-weight: 520;
+  font-variation-settings: "opsz" 96;
+  line-height: 1;
+  letter-spacing: -0.018em;
+  color: var(--home-ink);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   About 页三块正文（Expertise / Stack / Changelog）
+   结构 + 样式照原站 lhzhang.cn About 页（about-exp / about-tech / about-timeline + 图标盒）
+   颜色换成本站 token（--home-ink / --home-muted / --line）
+   ══════════════════════════════════════════════════════════════════ */
+.about-sheet .note-body :is(.about-exp, .about-tech, .about-timeline) {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variation-settings: "opsz" 18;
+  font-size: 18px;        /* 原站 15 × 1.2 */
+  line-height: 1.6;
+  color: var(--home-ink);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.about-sheet .note-body :is(.about-exp, .about-tech, .about-timeline) li { margin: 0; padding: 0; }
+.about-sheet .note-body :is(.about-exp, .about-tech, .about-timeline) li::marker { content: none; }
+.about-sheet .note-body :is(.about-exp, .about-timeline) li + li { margin-block-start: 20px; }
+
+/* 图标盒（同原站：32px 方框圆角 9 / 38px 圆角 10 / Stack 无框 20px） */
+.about-sheet .note-body .about-ic {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--home-ink);
+  flex: none;
+}
+.about-sheet .note-body .about-ic svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Expertise：32px 图标盒 + 15px/580 粗标题 + 14.5px 说明 */
+.about-sheet .note-body .about-exp { display: grid; gap: 20px; }
+.about-sheet .note-body .about-exp li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.about-sheet .note-body .about-exp b { display: block; font-size: 15px; font-weight: 580; line-height: 1.5; }
+.about-sheet .note-body .about-exp p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--home-ink); }
+
+/* Stack：无框 20px 图标 + 16.8px/560 名字 + 14.4px 灰色说明，4 列并排 */
+/* 正文不换行：每项占一行（图标 + 名字 + 说明同行），单列纵向排列 */
+.about-sheet .note-body .about-tech {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.about-sheet .note-body .about-tech li { display: flex; gap: 10px; align-items: center; }
+.about-sheet .note-body .about-tech li > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+.about-sheet .note-body .about-tech .about-ic { inline-size: auto; block-size: auto; border: 0; border-radius: 0; }
+.about-sheet .note-body .about-tech .about-ic svg { width: 20px; height: 20px; }
+.about-sheet .note-body .about-tech b { display: block; font-size: 16.8px; font-weight: 560; line-height: 1.4; }
+.about-sheet .note-body .about-tech small {
+  display: inline;
+  margin-block-start: 0;
+  font-size: 14.4px;
+  line-height: 1.3;
+  color: var(--home-muted);
+}
+
+/* Changelog：38px 图标盒 + 15.6px 灰色版本号 + 18px 说明 */
+.about-sheet .note-body .about-timeline { display: grid; gap: 20px; }
+.about-sheet .note-body .about-timeline li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.about-sheet .note-body .about-timeline .about-ic {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 10px;
+  background: transparent;
+}
+.about-sheet .note-body .about-when { margin: 0 0 4px; font-size: 15.6px; line-height: 1.5; color: var(--home-muted); }
+/* 说明文字字号与上面两块正文一致（Expertise p 14.5px / Stack small 14.4px → 统一 14.5px，行高 1.6） */
+.about-sheet .note-body .about-desc { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--home-ink); }
+@media (max-width: 47.999rem) {
+  .about-sheet .note-body .about-tech { gap: 16px; }
+}
+
+/* 三块正文（Expertise / Stack / Changelog）：宽度 0.618 倍；标题靠左对齐，正文列表水平居中 */
+.about-sheet .note-body :is(.about-exp, .about-tech, .about-timeline) {
+  inline-size: 61.8%;
+  margin-inline: auto;
+}
+.about-sheet .note-body h2 {
+  inline-size: 61.8%;
+  margin-inline: 0;
+}
+@media (max-width: 960px) {
+  .about-sheet .note-body :is(.about-exp, .about-tech, .about-timeline),
+  .about-sheet .note-body h2 {
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+}

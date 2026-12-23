@@ -1,0 +1,18 @@
+---
+interface Props { current: number; total: number }
+const { current, total } = Astro.props;
+type Item = { n: number } | { gap: true };
+const items: Item[] =
+  total <= 4
+    ? Array.from({ length: total }, (_, i) => ({ n: i + 1 }))
+    : [...[1, 2, 3, 4].map((n) => ({ n })), { gap: true as const }, { n: total }];
+const href = (n: number) => (n === 1 ? "/" : `/page/${n}`);
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+<nav class="pagination pagination-links" aria-label="文章翻页">{items.map((it, i) =>
+  "gap" in it ? (
+    <span class="pagination-gap" aria-hidden="true">…</span>
+  ) : (
+    <>{<a href={href(it.n)} aria-label={`第 ${it.n} 页`} aria-current={it.n === current ? "page" : undefined}>{pad(it.n)}</a>}{i + 1 < items.length && !("gap" in items[i + 1]) && <span class="pagination-divider" aria-hidden="true">/</span>}</>
+  )
+)}</nav>

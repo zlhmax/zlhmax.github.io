@@ -1,0 +1,23 @@
+---
+interface Props { label?: string }
+const { label = "COMMENTS" } = Astro.props;
+---
+<dialog class="site-dialog comments-dialog" id="comments-dialog" aria-labelledby="comments-title">
+  <header class="dialog-header">
+    <h2 id="comments-title">{label}</h2>
+    <button class="dialog-close" type="button" aria-label="关闭评论" autofocus><span aria-hidden="true">×</span></button>
+  </header>
+  <div class="dialog-body comments-copy">
+    <p class="comments-status">评论区由 giscus 提供（需在站点中配置 repo / repoId / category）。</p>
+  </div>
+</dialog>
+<script is:inline>
+  (() => {
+    const trigger = document.querySelector(".comments-open");
+    const dialog = document.getElementById("comments-dialog");
+    if (!trigger || !dialog) return;
+    trigger.addEventListener("click", () => dialog.showModal());
+    dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  })();
+</script>

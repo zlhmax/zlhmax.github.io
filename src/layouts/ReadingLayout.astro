@@ -1,0 +1,77 @@
+---
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/source-sans-3/wght.css";
+import "@fontsource-variable/inter-tight/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/caveat/wght.css";
+import "../styles/style.css";
+import "../styles/journal.css";
+import "../styles/dialog.css";
+import "../styles/prose-extras.css";
+import "../styles/site.css";
+import "../styles/itinerary.css";
+import BaseHead from "../components/BaseHead.astro";
+import Wordmark from "../components/Wordmark.astro";
+import SiteNav from "../components/SiteNav.astro";
+import Footer from "../components/Footer.astro";
+import IntroNote from "../components/IntroNote.astro";
+import { site } from "../consts";
+
+interface Props {
+  title: string;
+  description?: string;
+  active: "home" | "journal" | "about" | "itinerary";
+  pageTitle?: string;
+  isHome?: boolean;
+  ogType?: string;
+}
+const {
+  title,
+  description = site.description,
+  active,
+  pageTitle,
+  isHome = false,
+  ogType = "website",
+} = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+  <head>
+    <BaseHead title={title} description={description} ogType={ogType} />
+    <script is:inline src="/assets/theme.js"></script>
+    <script is:inline src="/assets/wordmark.js" defer></script>
+    <slot name="head" />
+  </head>
+  <body class="reading-page">
+    <a class="skip-link" href="#main">跳到内容</a>
+    <div class="journal">
+      <div class="reading-column">
+        <header class="reading-index">
+          {isHome ? (
+            <h1 class="index-title">
+              <a href="/" aria-label={`${site.name} · 返回首页`}><Wordmark /></a>
+            </h1>
+          ) : (
+            <div class="index-title">
+              <a href="/" aria-label={`${site.name} · 返回首页`}><Wordmark /></a>
+            </div>
+          )}
+          {pageTitle && <h1 class="note-title">{pageTitle}</h1>}
+        </header>
+        <main id="main">
+          <slot />
+        </main>
+        <Footer />
+      </div>
+      <div class="reading-sidebar">
+        <SiteNav active={active} />
+        <div class="side-content">
+          <IntroNote />
+          <slot name="side" />
+        </div>
+      </div>
+    </div>
+    <slot name="dialogs" />
+  </body>
+</html>

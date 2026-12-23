@@ -1,0 +1,67 @@
+/* Host page only. The Giscus iframe loads its own day/night stylesheet. */
+html.dialog-open { overflow: hidden; }
+.site-dialog {
+  --dialog-padding: clamp(16px, 4vw, 30px);
+  width: min(680px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100svh - 36px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  color: var(--ink);
+}
+.site-dialog[open] { display: flex; flex-direction: column; }
+.site-dialog::backdrop { background: rgb(16 18 19 / .47); }
+.dialog-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px var(--dialog-padding);
+  border-bottom: 1px solid var(--line);
+}
+.dialog-header h2 { font-size: 20px; margin: 0; }
+.dialog-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 26px;
+  line-height: 1;
+}
+.dialog-close:hover { background: var(--soft); }
+.dialog-body {
+  position: relative;
+  min-height: 0;
+  padding: var(--dialog-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.comments-status, .comments-count { margin: 0 0 8px; }
+.comments-status { color: var(--muted); }
+.comments-copy .giscus:empty { display: none; }
+/* Measure the new frame while the loading indicator still occupies its slot. */
+.comments-copy .giscus[inert] {
+  position: absolute;
+  inset: 0 var(--dialog-padding) auto;
+  width: auto;
+  max-height: 100%;
+  overflow: hidden;
+  opacity: 0;
+}
+.comments-copy iframe { display: block; width: 100%; border: 0; }
+.comments-loading {
+  margin: 0;
+  padding-block: 2rem;
+  text-align: center;
+  color: var(--muted);
+}

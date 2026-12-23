@@ -1,16 +1,16 @@
 ---
-// 页脚：与主站同款 —— 左 © 年 域名，右「写下 N 篇文章 X 字」，上方一条虚线、高 88px。
-import { getCollection } from "astro:content";
-import { isPublished } from "../lib/blog";
+// 页脚（移植自原站 lhzhang.cn 的 Footer.astro）：
+// 左「© 年 lhZhang.cn」，右「写下 N 篇文章 X 字」，整条 88px 高、上方一条虚线
+import { getPosts } from "../lib/posts";
 import { countWords, formatWords } from "../lib/wordcount";
 
 const year = new Date().getFullYear();
-const posts = await getCollection("blog", isPublished);
-const totalWords = posts.reduce((sum, p) => sum + countWords(p.body ?? ""), 0);   // 与主站同口径：只数正文
+const posts = await getPosts();
+const totalWords = posts.reduce((sum, post) => sum + countWords(post.body ?? ""), 0); // 与原站同口径：只数正文
 ---
 
 <footer class="site-footer">
-  <div class="container site-footer__inner">
+  <div class="site-footer__inner">
     <p class="copy">© {year} lhZhang.cn</p>
     <p class="stats">写下{posts.length}篇文章 {formatWords(totalWords)}字</p>
   </div>
@@ -18,15 +18,13 @@ const totalWords = posts.reduce((sum, p) => sum + countWords(p.body ?? ""), 0); 
 
 <style>
   .site-footer {
-    /* 与主站同款：整条高度与页头一致 88px；上方虚线画在容器内（左右各内缩 16px，与正文同宽） */
     display: grid;
     align-items: center;
     min-block-size: 88px;
     padding: 0;
     box-sizing: border-box;
-    color: var(--color-text-muted);
-    font-size: 0.95rem;          /* 15.2px，同主站 */
-    font-family: var(--font-ui);
+    color: var(--muted);
+    font-size: 0.95rem; /* 15.2px，同原站 */
   }
 
   .site-footer__inner {
@@ -40,9 +38,9 @@ const totalWords = posts.reduce((sum, p) => sum + countWords(p.body ?? ""), 0); 
   .site-footer__inner::before {
     content: "";
     position: absolute;
-    inset-inline: 16px;
+    inset-inline: 0;
     inset-block-start: 0;
-    border-block-start: 1px dashed var(--color-border);
+    border-block-start: 1px dashed var(--line);
     pointer-events: none;
   }
 
@@ -54,20 +52,22 @@ const totalWords = posts.reduce((sum, p) => sum + countWords(p.body ?? ""), 0); 
     grid-column: 1 / 3;
   }
 
-  /* 右侧统计：Geist Mono 14px / 行高 1.35 / tabular-nums（主站同值） */
+  /* 右侧统计：等宽字体 14px / 行高 1.35 / tabular-nums（原站同值） */
   .site-footer .stats {
     grid-column: 3 / 5;
     justify-self: end;
-    font-family: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     font-size: 0.875rem;
     line-height: 1.35;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
+    color: var(--muted);
   }
 
   @media (max-width: 860px) {
-    .site-footer { align-items: stretch; }
+    .site-footer {
+      align-items: stretch;
+    }
     .site-footer__inner {
       grid-template-columns: 1fr;
       align-content: center;

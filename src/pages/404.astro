@@ -1,13 +1,36 @@
 ---
-// The not-found page, written in src/content/pages/404.md.
-import { getEntry } from "astro:content";
-import Base from "../layouts/Base.astro";
-import PageEntry from "../components/PageEntry.astro";
-
-const page = await getEntry("pages", "404");
-if (!page) throw new Error("src/content/pages/404.md is missing.");
+import "../styles/style.css";
+import "../styles/not-found.css";
+import BaseHead from "../components/BaseHead.astro";
+import { site } from "../consts";
 ---
-
-<Base title={page.data.title} description={page.data.description} noindex>
-  <PageEntry page={page} />
-</Base>
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+  <head>
+    <BaseHead title={`404 · ${site.name}`} noindex />
+    <script is:inline src="/assets/theme.js"></script>
+  </head>
+  <body class="not-found-page">
+    <div class="page">
+      <main id="main">
+        <div class="signal-side" aria-hidden="true"><span></span></div>
+        <div class="signal-side" aria-hidden="true"><span></span></div>
+        <div class="signal-dial">
+          <div class="signal-message">
+            <div class="home-art">
+              <img class="home-illustration" src="/assets/napping-dog.svg" width="1404" height="936" alt="" />
+              <svg class="nap-tail" viewBox="0 0 1404 936" aria-hidden="true" focusable="false">
+                <path d="M745 716C733 795 682 826 609 795C591 787 580 800 592 817C655 907 796 867 812 742" fill="none" stroke="#0b0b0b" stroke-width="18" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h1 class="not-found-code">404</h1>
+            <a class="back-link" href="/" aria-label="返回首页">HOME <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <a class="signal-label" lang="en" href="/">PLEASE<br /> <del aria-hidden="true">STAND BY</del><br /> <ins>STANDPIE</ins></a>
+        <a class="signal-label" lang="en" href="/journal">LOOKING FOR<br /> <del aria-hidden="true">SIGNAL</del><br /> <ins>A JOURNAL</ins></a>
+        <small class="not-found-copyright">© {new Date().getFullYear()} {site.domain}</small>
+      </main>
+    </div>
+  </body>
+</html>

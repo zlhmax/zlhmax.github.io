@@ -1,0 +1,92 @@
+import { getCollection, type CollectionEntry } from "astro:content";
+
+export type Post = CollectionEntry<"posts">;
+
+/** All posts, newest first (same order as the reference site). */
+export async function getPosts(): Promise<Post[]> {
+  const posts = await getCollection("posts", (post) =>
+    import.meta.env.PROD ? post.data.draft !== true : true
+  );
+  return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+}
+
+/** Plain-text description used for meta tags and RSS when frontmatter has none. */
+export function plainText(post: Post, limit = 140): string {
+  return (post.body ?? "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[#>*_`\-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, limit);
+}
+
+export function descriptionOf(post: Post): string {
+  return post.data.description?.trim() || plainText(post);
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** 12/21/2026 — as shown next to titles and in lists. */
+export function formatDate(d: Date): string {
+  return `${d.getUTCMonth() + 1}/${pad(d.getUTCDate())}/${d.getUTCFullYear()}`;
+}
+
+/** 12/21 — used in the Journal archive. */
+export function formatShortDate(d: Date): string {
+  return `${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())}`;
+}
+
+/** Plain-text summary of the markdown body, truncated to `limit` characters (home feed). */
+export function summary(post: Post, limit = 400): string {
+  const text = (post.body ?? "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\s#+\s*(?=\n|$)/g, "")
+    .replace(/^\s*>+\s*/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/^\s*\d+\.\s+/gm, "")
+    .replace(/[*_`~]/g, "")
+    .replace(/&[a-z]+;/gi, " ")
+    .replace(/(^|\s)>\s+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > limit ? text.slice(0, limit) + "…" : text;
+}
+
+export function displayTitle(post: Post): string {
+  return post.data.title?.trim() || formatDate(post.data.pubDate);
+}
+
+/** First 30 characters of the plain-text body, followed by an ellipsis. */
+export function excerpt(post: Post): string {
+  const text = (post.body ?? "")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > 30 ? text.slice(0, 30) + "…" : text;
+}
+
+/** "3 October 2026"（en-GB 长日期，UTC）——与原站文章页 byline 的 Published 一致 */
+export function formatLongDate(d: Date): string {
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(d);
+}
+
+/** 阅读时长（230 词/分，去掉代码块），最少 1 分钟——同原站 readingMinutes */
+export function readingMinutes(post: Post): number {
+  const prose = (post.body ?? "").replace(/```[a-z]*[^\n]*\n[\s\S]*?```/g, " ");
+  const words = prose.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 230));
+}
+
+export function postHref(post: Post): string {
+  return `/p/${post.id}.html`;
+}

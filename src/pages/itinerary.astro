@@ -1,0 +1,44 @@
+---
+import ReadingLayout from "../layouts/ReadingLayout.astro";
+import RecentPosts from "../components/RecentPosts.astro";
+import { getTrips, tripCover, tripHref, tripMeta } from "../lib/itinerary";
+import { getPosts } from "../lib/posts";
+import { site } from "../consts";
+
+const trips = await getTrips();
+const posts = await getPosts();
+---
+<ReadingLayout
+  title={`Itinerary · ${site.name}`}
+  description="Itinerary — places I've been to and seen, photographs from travels."
+  active="itinerary"
+  pageTitle="Itinerary"
+>
+  <section class="trip-index" aria-label="行程列表">
+    <p class="trip-index__meta">{trips.length} places</p>
+    <ol class="trip-list">
+      {trips.map((trip, i) => {
+        const cover = tripCover(trip);
+        return (
+          <li class="trip">
+            {cover && (
+              <a class="trip__cover" href={tripHref(trip)} tabindex="-1" aria-hidden="true">
+                <img src={cover.image} alt="" loading={i < 2 ? "eager" : "lazy"} decoding="async" />
+              </a>
+            )}
+            <div class="trip__body">
+              <p class="trip__meta">{tripMeta(trip)}</p>
+              <h2 class="trip__title"><a href={tripHref(trip)}>{trip.data.title}</a></h2>
+              {trip.data.summary && <p class="trip__sum">{trip.data.summary}</p>}
+              <p class="trip__count">{trip.data.gallery.length} photographs</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <Fragment slot="side">
+    <RecentPosts posts={posts.slice(0, 5)} />
+  </Fragment>
+</ReadingLayout>

@@ -1,0 +1,22 @@
+---
+import ReadingLayout from "../layouts/ReadingLayout.astro";
+import HomeFeed from "../components/HomeFeed.astro";
+import RecentPosts from "../components/RecentPosts.astro";
+import { getPosts } from "../lib/posts";
+import { site } from "../consts";
+
+const posts = await getPosts();
+---
+<ReadingLayout title={site.name} active="home" isHome>
+  <HomeFeed posts={posts} page={1} />
+  <Fragment slot="side">
+    <RecentPosts posts={posts.slice(0, 5)} mode="anchors" />
+    <div class="home-art">
+      <img class="home-illustration" src="/assets/napping-dog.svg" width="1404" height="936" alt="" />
+      <svg class="nap-tail" viewBox="0 0 1404 936" aria-hidden="true" focusable="false">
+        <path d="M745 716C733 795 682 826 609 795C591 787 580 800 592 817C655 907 796 867 812 742" fill="none" stroke="#0b0b0b" stroke-width="18" stroke-linecap="round" />
+      </svg>
+    </div>
+  </Fragment>
+  <script slot="head" is:inline src="/assets/post-transition.js" defer></script>
+</ReadingLayout>

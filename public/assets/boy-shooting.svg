@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1404 936" fill="#0b0b0b">
+  <title>躺在草地上休息的小男孩</title>
+  <defs>
+    <!-- 草丛：三笔一组，同参考站 napping-dog.svg 的草叶画法 -->
+    <g id="tuft">
+      <path d="M0 0Q18 7 29 29M48 20Q51 -9 71 -22M75 27Q83 10 104 3"/>
+    </g>
+  </defs>
+
+  <!-- 草叶 -->
+  <g fill="none" stroke="#0b0b0b" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(120 230) scale(0.8)"><use href="#tuft"/></g>
+    <g transform="translate(1150 180) scale(-1 1)"><use href="#tuft"/></g>
+    <use href="#tuft" x="120" y="640"/>
+    <g transform="translate(330 878) scale(0.85)"><use href="#tuft"/></g>
+    <g transform="translate(1020 830) scale(0.9)"><use href="#tuft"/></g>
+    <use href="#tuft" x="1200" y="560"/>
+  </g>
+
+  <g fill="none" stroke="#0b0b0b" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 男孩身体：直立造型整体旋转 -90° 躺下（头在左、脚在右） -->
+    <g stroke-width="18" transform="translate(-190 40) rotate(-90 560 300)">
+      <path d="M540 384L538 424M586 384L590 424"/>
+      <path d="M532 420C492 426 466 448 462 496L456 606Q552 626 650 606L646 496C642 450 616 426 592 420Q563 438 532 420Z"/>
+      <path d="M458 606Q552 626 648 606L662 700L566 714L556 658L546 714L448 700Z"/>
+      <path d="M478 712Q474 768 488 834"/>
+      <path d="M600 712Q604 766 610 834"/>
+      <path d="M420 866C420 844 434 830 458 830L502 830C524 830 534 846 534 866Z"/>
+      <path d="M586 866C586 844 598 830 622 830L664 830C686 830 696 846 696 866Z"/>
+    </g>
+
+    <g stroke-width="15" transform="translate(-190 40) rotate(-90 560 300)">
+      <path d="M424 866L530 866M590 866L692 866"/>
+    </g>
+    <g transform="translate(-190 40) rotate(-90 560 300)">
+      <path d="M560.0 498.0 L565.6 512.3 L580.9 513.2 L569.0 522.9 L572.9 537.8 L560.0 529.5 L547.1 537.8 L551.0 522.9 L539.1 513.2 L554.4 512.3 Z" fill="#0b0b0b" stroke="#0b0b0b" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+
+    <g stroke-width="18">
+      <!-- 双臂：肘向外，双手垫在头后 -->
+      <path d="M515 265C470 236 420 214 372 206C334 200 302 236 288 286C281 308 277 322 276 334"/>
+      <path d="M515 415C470 444 420 466 372 474C334 480 302 444 288 394C281 372 277 358 276 346"/>
+    </g>
+    <!-- 双手（叠着垫在头后） -->
+    <ellipse cx="254" cy="326" rx="28" ry="21" transform="rotate(-70 254 326)" fill="#ffffff" stroke="#0b0b0b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="254" cy="354" rx="28" ry="21" transform="rotate(70 254 354)" fill="#ffffff" stroke="#0b0b0b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 头（在左，圆形线稿，不旋转，和参考站小狗一样脸朝上） -->
+    <g transform="translate(-190 40)">
+      <circle cx="560" cy="300" r="90" fill="none" stroke="#0b0b0b" stroke-width="18"/>
+      <!-- 短发：实心黑短发，锯齿短刘海 -->
+      <path d="M468 290C462 228 508 188 560 186C612 184 658 226 652 290Q644 264 632 262Q624 268 616 252Q602 268 588 248Q574 262 560 244Q546 260 532 246Q518 260 506 250Q490 264 478 278Q472 285 468 290Z" fill="#0b0b0b"/>
+      <!-- 耳朵 -->
+      <path d="M470 304Q444 298 442 322Q444 346 470 342" fill="none" stroke="#0b0b0b" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- 闭眼微笑 -->
+      <path d="M530 296Q544 282 558 296" fill="none" stroke="#0b0b0b" stroke-width="15" stroke-linecap="round"/>
+      <path d="M588 296Q602 282 616 296" fill="none" stroke="#0b0b0b" stroke-width="15" stroke-linecap="round"/>
+      <path d="M544 340Q562 354 580 340" fill="none" stroke="#0b0b0b" stroke-width="15" stroke-linecap="round"/>
+    </g>
+
+    <!-- 旁边的篮球（放在草地上） -->
+    <g stroke-width="18">
+      <circle cx="840" cy="690" r="80"/>
+    </g>
+    <g stroke-width="15">
+      <path d="M840 610C857 642 857 738 840 770"/>
+      <path d="M760 690Q840 714 920 690"/>
+      <path d="M784 642Q812 690 784 738"/>
+    </g>
+  </g>
+</svg>

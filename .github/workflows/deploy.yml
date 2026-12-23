@@ -1,5 +1,4 @@
-# 部署站点到 GitHub Pages
-# 站点为根域名 www.lhzhang.cn（CNAME），构建产物即根路径
+# 部署站点到 GitHub Pages（新站 standpie-astro；站点为根域名 www.lhzhang.cn，CNAME）
 name: Deploy to GitHub Pages
 
 on:
@@ -23,7 +22,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 必须按 pnpm-lock.yaml 安装，不要用 npm
+      # 按 pnpm-lock.yaml 安装
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
@@ -43,17 +42,19 @@ jobs:
 
       - name: Sanity check
         run: |
-          echo "pages: $(find dist -name 'index.html' | wc -l)"
+          echo "pages: $(find dist -name '*.html' | wc -l)"
           echo "files: $(find dist -type f | wc -l)"
           test -f dist/index.html
           test -f dist/404.html
-          test -f dist/sitemap.xml
           test -f dist/CNAME
-          test -f dist/blog/tingxia-music/index.html
-          test -f dist/itinerary/angkor-wat/index.html
-          if grep -rl "/starter" dist --include='*.html' | head -5 | grep -q .; then
-            echo "::error::/starter prefix still present"; exit 1
-          fi
+          test -f dist/journal.html
+          test -f dist/itinerary.html
+          test -f dist/page/2.html
+          test -f dist/p/tingxia-music.html
+          test -f dist/itinerary/angkor-wat.html
+          test -f dist/sitemap-index.xml
+          test -f dist/rss.xml
+          test -f dist/assets/wordmark.svg
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
