@@ -1821,3 +1821,16 @@ main .it-page .pager { margin-block-start: 82px; }
 
 /* —— 首页简介卡片右侧 5 个圆形社交图标：外框实线 → 虚线（保持圆形） —— */
 .masthead__socials a.social-btn { border-style: dashed; border-radius: 9999px; }
+
+
+/* —— 手机端：首页文章列表 / /blog/ / 标签列表的标题放大加粗（桌面端维持 Fraunces 520 · calc(--step-3 − 13px)） —— */
+@media (max-width: 48rem) {
+  .is-home main .section--posts .post-card.post-card--row .post-card__title.post-card__title,
+  main .blog-list__rows .post-card.post-card--row .post-card__title.post-card__title,
+  main .tag-rows .post-card.post-card--row .post-card__title.post-card__title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+}
