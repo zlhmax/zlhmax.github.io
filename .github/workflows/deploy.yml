@@ -47,11 +47,11 @@ jobs:
           test -f dist/index.html
           test -f dist/404.html
           test -f dist/CNAME
-          test -f dist/journal.html
-          test -f dist/itinerary.html
-          test -f dist/page/2.html
-          test -f dist/p/tingxia-music.html
-          test -f dist/itinerary/angkor-wat.html
+          test -f dist/journal/index.html
+          test -f dist/itinerary/index.html
+          test -f dist/page/2/index.html
+          test -f dist/posts/tingxia-music/index.html
+          test -f dist/itinerary/angkor-wat/index.html
           test -f dist/sitemap-index.xml
           test -f dist/rss.xml
           test -f dist/assets/wordmark.svg
