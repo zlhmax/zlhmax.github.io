@@ -664,15 +664,13 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
-.about-sheet .note-body .about-tech li { display: flex; gap: 10px; align-items: center; }
+.about-sheet .note-body .about-tech li { display: flex; gap: 12px; align-items: center; }
 .about-sheet .note-body .about-tech li > div {
   display: flex;
   align-items: baseline;
   gap: 8px;
   white-space: nowrap;
 }
-.about-sheet .note-body .about-tech .about-ic { inline-size: auto; block-size: auto; border: 0; border-radius: 0; }
-.about-sheet .note-body .about-tech .about-ic svg { width: 20px; height: 20px; }
 .about-sheet .note-body .about-tech b { display: block; font-size: 16.8px; font-weight: 560; line-height: 1.4; }
 .about-sheet .note-body .about-tech small {
   display: inline;
@@ -686,15 +684,9 @@
 .about-sheet .note-body .about-timeline { display: grid; gap: 20px; }
 .about-sheet .note-body .about-timeline li {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
   align-items: start;
-}
-.about-sheet .note-body .about-timeline .about-ic {
-  inline-size: 38px;
-  block-size: 38px;
-  border-radius: 10px;
-  background: transparent;
 }
 .about-sheet .note-body .about-when { margin: 0 0 4px; font-size: 15.6px; line-height: 1.5; color: var(--home-muted); }
 /* 说明文字字号与上面两块正文一致（Expertise p 14.5px / Stack small 14.4px → 统一 14.5px，行高 1.6） */
