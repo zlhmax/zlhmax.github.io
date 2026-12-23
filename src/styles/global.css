@@ -1199,7 +1199,7 @@ main article.post .post-body img {
   cursor: zoom-in;
   inline-size: auto;
   block-size: auto;
-  max-inline-size: min(100vw, none);   /* 按原始像素尺寸显示（不缩放）；超出视口时才收到 100vw */
+  max-inline-size: 100%;                /* 按原始像素尺寸显示；上限 = 正文宽度（1128px），不再按 100vw 通栏 */
   max-block-size: none;
   border-radius: 10px;
   border: 1px solid rgba(60, 60, 67, 0.21);
@@ -1208,7 +1208,7 @@ main article.post .post-body img {
 main article.post .post-body p:has(> img) {
   display: grid;
   justify-items: center;
-  margin-inline: calc(50% - 50vw);
+  margin-inline: 0;                     /* 不再通栏到 100vw：图片限制在正文宽度内居中 */
 }
 main article.post .post-body p:has(> img) > em { text-align: center; }
 main article.post .post-body figcaption {
