@@ -99,3 +99,16 @@
   line-height: 1.95;
   text-wrap: pretty;
 }
+
+/* 照片内容页：标题同行后面的年份·地点（副标题）
+   字体样式同照片列表页 .trip__meta（system-ui / 400 / muted / tabular-nums），字号 14px（与列表页一致） */
+.trip-detail .note-title .title-date {
+  font-family: var(--body-font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
+  font-variation-settings: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
