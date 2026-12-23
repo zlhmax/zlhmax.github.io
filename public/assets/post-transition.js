@@ -1,6 +1,6 @@
 (() => {
-  const postPath = /^\/p\/[1-9]\d{0,15}\.html$/;
-  const feedPath = /^(?:\/|\/page\/[1-9]\d*)$/;
+  const postPath = /^\/posts\/[^/]+\/$/;
+  const feedPath = /^(?:\/|\/page\/[1-9]\d*\/?)$/;
   const pathOf = entry => entry?.url ? new URL(entry.url).pathname : '';
   const articleParts = [
     ['post-heading', '.note-meta'],

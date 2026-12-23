@@ -9,7 +9,7 @@ export async function getTrips(): Promise<Trip[]> {
 }
 
 export function tripHref(trip: Trip): string {
-  return `/itinerary/${trip.id}.html`;
+  return `/itinerary/${trip.id}/`;
 }
 
 /** "2026 · Cambodia · Siem Reap" */

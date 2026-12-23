@@ -4,7 +4,7 @@ import { z } from "astro/zod";
 
 /**
  * 文章：src/content/posts/<slug>.md
- * 新增一篇文章 = 在这里放一个 .md 文件；slug（文件名去掉 .md）就是 URL：/p/<slug>.html
+ * 新增一篇文章 = 在这里放一个 .md 文件；slug（文件名去掉 .md）就是 URL：/posts/<slug>/（Astro 目录式输出）
  */
 const posts = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/posts" }),

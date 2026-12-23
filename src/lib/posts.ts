@@ -88,5 +88,5 @@ export function readingMinutes(post: Post): number {
 }
 
 export function postHref(post: Post): string {
-  return `/p/${post.id}.html`;
+  return `/posts/${post.id}/`;
 }

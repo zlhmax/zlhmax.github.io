@@ -9,9 +9,9 @@ export const site = {
 
 export const nav = [
   { label: "Home", href: "/", key: "home" },
-  { label: "Itinerary", href: "/itinerary", key: "itinerary" },
-  { label: "Journal", href: "/journal", key: "journal" },
-  { label: "About", href: "/about", key: "about" },
+  { label: "Itinerary", href: "/itinerary/", key: "itinerary" },
+  { label: "Journal", href: "/journal/", key: "journal" },
+  { label: "About", href: "/about/", key: "about" },
 ];
 
 export const PAGE_SIZE = 6;

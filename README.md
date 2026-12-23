@@ -11,14 +11,14 @@
 pnpm install        # 首次
 pnpm dev            # 开发：http://localhost:4321
 pnpm build          # 产出 dist/
-pnpm serve          # 本地预览构建产物：http://127.0.0.1:8100（把 /journal 映射到 journal.html）
+pnpm serve          # 本地预览构建产物：http://127.0.0.1:8100（目录式输出：/journal/、/posts/<slug>/、/page/2/）
 pnpm check          # Astro 类型检查（0 errors）
 ```
 
 ## 如何新增一篇博客文章（唯一要做的步骤）
 
 1. 在 **`src/content/posts/`** 里新建一个 Markdown 文件，文件名就是文章的 URL slug：
-   `src/content/posts/my-first-trip.md` → `https://你的域名/p/my-first-trip.html`
+   `src/content/posts/my-first-trip.md` → `https://你的域名/posts/my-first-trip/`
 2. 顶部写 YAML frontmatter（**必填只有 `pubDate`**）：
 
 ```md
@@ -43,7 +43,7 @@ description: "一句话摘要"          # 可省略；省略时自动取正文�
 | 动作 | 效果 |
 |---|---|
 | `pnpm dev` | 立刻可见；草稿 `draft: true` 也可见 |
-| `pnpm build` | 生成 `dist/p/<slug>.html`，并自动出现在首页（每页 5 篇，按 `pubDate` 倒序）、`/journal` 归档、`/rss.xml`、`/sitemap-index.xml` |
+| `pnpm build` | 生成 `dist/posts/<slug>/`，并自动出现在首页（每页 5 篇，按 `pubDate` 倒序）、`/journal/` 归档、`/rss.xml`、`/sitemap-index.xml` |
 
 其它自动行为：
 - 文章页右侧「继续阅读」按时间自动给出 `上一篇`（较新）/ `下一篇`（较旧）；「最近文章」自动列出最新的 5 篇（不含当前篇）。
@@ -52,7 +52,7 @@ description: "一句话摘要"          # 可省略；省略时自动取正文�
 
 ## 如何新增一个 Itinerary 行程
 
-1. 在 `src/content/itinerary/<slug>.md` 新建文件（slug 即 URL：`/itinerary/<slug>.html`）：
+1. 在 `src/content/itinerary/<slug>.md` 新建文件（slug 即 URL：`/itinerary/<slug>/`）：
 
 ```md
 ---
@@ -70,7 +70,7 @@ gallery:
 ```
 
 2. 照片放进 `public/images/itinerary/<slug>/`，正文/画廊里用 `/images/itinerary/...` 绝对路径引用。
-3. `pnpm build` 后自动出现：`/itinerary` 列表页（`src/pages/itinerary.astro`，左封面右文字）、`/itinerary/<slug>.html` 详情页（`src/pages/itinerary/[slug].astro`：标题·年份·地点 → 导语 → 横向轮播照片墙（TripGallery）→ 正文；右栏「更多行程」+「最近文章」）。
+3. `pnpm build` 后自动出现：`/itinerary/` 列表页（`src/pages/itinerary.astro`，左封面右文字）、`/itinerary/<slug>/` 详情页（`src/pages/itinerary/[slug].astro`：标题·年份·地点 → 导语 → 横向轮播照片墙（TripGallery）→ 正文；右栏「更多行程」+「最近文章」）。
 
 ## 改站点设置
 
@@ -109,7 +109,7 @@ src/
   pages/
     index.astro            首页（第 1 页）
     page/[page].astro      /page/2 …
-    p/[slug].astro         文章详情（getStaticPaths 来自 posts 集合）
+    posts/[slug].astro         文章详情（getStaticPaths 来自 posts 集合）
     journal.astro          归档
     itinerary.astro        行程列表（/itinerary）
     itinerary/[slug].astro 行程详情（照片墙 + 正文 + 更多行程）
@@ -125,12 +125,12 @@ src/
     site.css               站名文字字标、导航间距、About 头像等本站微调
     itinerary.css          Itinerary 列表与详情（照片墙）样式
     prose-extras.css       表格 / kbd / mark 的最小样式
-scripts/serve.py           本地预览 dist/ 的路由映射（/journal→journal.html、/page/2→page/2.html）
+scripts/serve.py           本地预览 dist/ 的路由映射（/posts/<slug>/→posts/<slug>/index.html）
 ```
 
 ## 部署
 
 - `pnpm build` 后把 `dist/` 当纯静态站部署（GitHub Pages / Cloudflare Pages / Netlify 均可）。
-- `astro.config.mjs` 里是 `build.format: "file"`，所以产物是 `journal.html`、`page/2.html`、`p/<slug>.html`；
-  多数静态主机会把 `/journal` 解析到 `journal.html`；若主机不支持，需要加 clean URL 重写（或把 `format` 改成 `"directory"`，链接会变成目录式）。
+- 用 Astro 默认的 `build.format: "directory"`，产物是 `journal/index.html`、`page/2/index.html`、`posts/<slug>/index.html`、`itinerary/<slug>/index.html`，
+  URL 即 `/journal/`、`/page/2/`、`/posts/<slug>/`、`/itinerary/<slug>/`（带尾斜杠，GitHub Pages / 任意静态主机原生支持）。
 - 上线前把 `astro.config.mjs` 的 `site`、`src/consts.ts` 的 `domain`、`public/robots.txt` 的 Sitemap 三处域名改成自己的。

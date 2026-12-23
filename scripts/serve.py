@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tiny static server for dist/: maps /journal -> journal.html, /page/2 -> page/2.html."""
+"""Tiny static server for dist/: directory-format Astro output (/posts/<slug>/ -> posts/<slug>/index.html, /journal/ -> journal/index.html)."""
 import http.server, os, sys, functools
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dist")
@@ -11,8 +11,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         rel = path.lstrip("/")
         if rel == "":
             candidates.append("index.html")
-        elif not rel.endswith(".html") and "." not in os.path.basename(rel):
-            candidates.append(os.path.join(rel, "index.html") if False else rel + ".html")
+        elif rel.endswith("/"):
+            candidates.append(os.path.join(rel, "index.html"))
+        elif "." not in os.path.basename(rel):
+            # Astro 目录式输出（build.format: directory）：/posts/x/ → posts/x/index.html
+            candidates.append(os.path.join(rel, "index.html"))
+            candidates.append(rel + ".html")
         if path.startswith("/assets/"):
             candidates.insert(0, rel)
         for c in candidates:
