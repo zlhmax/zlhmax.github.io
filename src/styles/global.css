@@ -1833,3 +1833,221 @@ main .it-page .pager { margin-block-start: 82px; }
     letter-spacing: -0.01em;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   About 页（移植 inkfolio 的 About 结构，含图标）：
+   三个栏目 Expertise / Stack / Changelog —— 左标签 200px + 右内容 632px（参考站 880 版心）
+   ══════════════════════════════════════════════════════════════════ */
+#expertise .rich-text,
+#stack .rich-text,
+#changelog .rich-text {
+  max-inline-size: 1128px;   /* 与全站版心同宽（原参考站的 880） */
+  margin-inline: 0;          /* 靠左对齐（与 About me 标题、头像左缘一致） */
+}
+@media (min-width: 64rem) {
+  #expertise .rich-text--margin,
+  #stack .rich-text--margin,
+  #changelog .rich-text--margin {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 48px;
+    max-inline-size: 1128px;
+  }
+}
+/* 三个栏目标签：字体与 About me 标题一致（Fraunces Variable / 520 / opsz 96 / 字距 -0.018em / 行高 1） */
+#expertise .section-heading,
+#stack .section-heading,
+#changelog .section-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-variation-settings: "opsz" var(--opsz-display);
+  font-style: var(--display-style);
+  font-size: 22px;       /* 三个栏目标签统一 22px */
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+}
+#expertise .rich-text__body,
+#stack .rich-text__body,
+#changelog .rich-text__body {
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variation-settings: "opsz" 18;
+  font-size: 18px;       /* 15 × 1.2 */
+  line-height: 1.6;
+  color: var(--color-text);
+}
+#expertise .rich-text__body ul,
+#stack .rich-text__body ul,
+#changelog .rich-text__body ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#expertise .rich-text__body li,
+#stack .rich-text__body li,
+#changelog .rich-text__body li {
+  margin: 0;
+  padding: 0;
+}
+#expertise .rich-text__body li::marker,
+#stack .rich-text__body li::marker,
+#changelog .rich-text__body li::marker {
+  content: none;
+}
+#expertise .rich-text__body li + li,
+#changelog .rich-text__body li + li {
+  margin-block-start: 20px;
+}
+
+/* —— 图标盒（同 inkfolio：32px 方框圆角 9 / 38px 方框圆角 10 / 无框 20px） —— */
+.about-ic {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-text);
+  flex: none;
+}
+.about-ic svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Expertise：32px 图标盒 + 15px 粗标题 + 14.5px 说明 */
+.about-exp {
+  display: grid;
+  gap: 20px;
+}
+.about-exp li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.about-exp b {
+  display: block;
+  font-size: 15px;       /* Expertise 回滚原字号 */
+  font-weight: 580;
+  line-height: 1.5;
+}
+.about-exp p {
+  margin: 3px 0 0;
+  font-size: 14.5px;     /* Expertise 回滚原字号 */
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+/* Stack：无框 20px 图标 + 名字 14px / 说明 12px 灰，4 列并排 */
+.about-tech {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.about-tech li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.about-tech .about-ic {
+  inline-size: auto;
+  block-size: auto;
+  border: 0;
+  border-radius: 0;
+}
+.about-tech .about-ic svg {
+  width: 20px;
+  height: 20px;
+}
+.about-tech b {
+  display: block;
+  font-size: 16.8px;     /* 14 × 1.2 */
+  font-weight: 560;
+  line-height: 1.4;
+}
+.about-tech small {
+  display: block;
+  margin-block-start: 1px;
+  font-size: 14.4px;     /* 12 × 1.2 */
+  line-height: 1.3;
+  color: var(--color-text-muted);
+}
+
+/* Changelog：38px 实底图标盒 + 13px 灰版本号 + 15px 说明 */
+.about-timeline {
+  display: grid;
+  gap: 20px;
+}
+.about-timeline li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.about-timeline .about-ic {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 10px;
+  background: transparent;   /* 去掉浅灰填充 */
+}
+.about-when {
+  margin: 0 0 4px;
+  font-size: 15.6px;     /* 13 × 1.2 */
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.about-desc {
+  margin: 0;
+  font-size: 18px;       /* 15 × 1.2 */
+  line-height: 1.55;
+  color: var(--color-text);
+}
+
+/* 自述下方的社交链接（同 inkfolio 的 GitHub / Email 行） */
+.about-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-block-start: 24px !important;
+  list-style: none;
+  padding: 0;
+}
+.about-social li {
+  margin: 0;
+  padding: 0;
+}
+.about-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.about-social a:hover {
+  color: var(--color-accent);
+}
+.about-social svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 47.999rem) {
+  .about-tech {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+}

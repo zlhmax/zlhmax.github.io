@@ -28,7 +28,7 @@ const withPortrait = layout === "portrait" && image;
 const isAbout = /\/about\/?$/.test(Astro.url.pathname);   /* 仅 About 页：标题 99.2 → 56px；正文宽度放开到版心 1128（与首页一致） */
 ---
 
-<Section type="intro" id={id} tone={tone} labelledby={headingId} block={block} class="intro-section">
+<Section type="intro" id={id} tone={tone} labelledby={headingId} block={block} class:list={["intro-section", isAbout && "intro-section--about"]}>
   <div class:list={["intro", { "intro--portrait": withPortrait, "intro--about": isAbout }]}>
     {
       withPortrait && (
@@ -64,6 +64,10 @@ const isAbout = /\/about\/?$/.test(Astro.url.pathname);   /* 仅 About 页：标
 <style>
   :global(.section.intro-section) {
     padding-block: var(--space-2xl) var(--space-xl);
+  }
+  /* About 页：与导航栏间距 94.4 → 64px（其它页 intro 不变） */
+  :global(.section.intro-section--about) {
+    padding-block-start: 64px;
   }
 
   .intro {
@@ -116,6 +120,56 @@ const isAbout = /\/about\/?$/.test(Astro.url.pathname);   /* 仅 About 页：标
     flex-wrap: wrap;
     gap: var(--space-xs);
     margin-block-start: var(--space-2xs);
+  }
+
+  /* —— About 页（移植 inkfolio 的 About 结构）：头像圆角方形 336px + 右侧自述 17px —— */
+  .intro--about .intro__portrait {
+    inline-size: clamp(7.417rem, 16.068vw, 12.978rem);   /* 原 336px 的 0.618 倍 → 207.65px */
+    align-self: center;                                  /* 相对右侧自述文字上下居中 */
+  }
+  .intro--about .intro__portrait :global(img) {
+    border-radius: 50%;                /* 圆形头像（字母 lh） */
+    border: 1px solid var(--color-border);
+  }
+  /* 标题行在上，下面左头像 + 右自述（同 inkfolio 的 About 页）；窄屏单列也保持「标题 → 头像 → 自述」 */
+  .intro--about.intro--portrait {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "eyebrow" "heading" "portrait" "text";
+    row-gap: 16px;
+  }
+  .intro--about .intro__copy {
+    display: contents;
+  }
+  .intro--about .intro__copy .kicker { grid-area: eyebrow; }
+  .intro--about .intro__copy .intro__heading { grid-area: heading; }
+  .intro--about .intro__portrait { grid-area: portrait; }
+  .intro--about .intro__copy .intro__text { grid-area: text; align-self: start; }
+  @media (min-width: 56rem) {
+    .intro--about.intro--portrait {
+      grid-template-columns: 12.978rem minmax(0, 1fr);   /* 21rem 的 0.618 倍 */
+      grid-template-areas: "eyebrow eyebrow" "heading heading" "portrait text";
+      column-gap: 48px;
+      row-gap: 24px;
+    }
+  }
+  /* About 页自述正文：与文章内容页正文（.post-body）同款 —— Source Sans 3 / 20px / 1.8 / rgba(23,23,26,.92) */
+  .intro--about .intro__text {
+    font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-variation-settings: "opsz" 18;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.8;
+    color: rgba(23, 23, 26, 0.92);
+  }
+  :global(:root[data-theme="dark"]) .intro--about .intro__text {
+    color: color-mix(in srgb, var(--color-text) 92%, transparent);
+  }
+  .intro--about .intro__text :global(p) {
+    margin: 0;
+  }
+  .intro--about .intro__text :global(p + p) {
+    margin-block-start: 24px;
   }
 
   .intro__portrait {
