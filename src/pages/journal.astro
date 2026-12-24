@@ -5,56 +5,41 @@ import TagList from "../components/TagList.astro";
 import { site } from "../consts";
 
 const posts = await getPosts();
-const years = new Map<number, Map<number, Post[]>>();
+// 按年份归类（原按 年+月 分组）
+const byYear = new Map<number, Post[]>();
 for (const post of posts) {
   const y = post.data.pubDate.getUTCFullYear();
-  const m = post.data.pubDate.getUTCMonth() + 1;
-  if (!years.has(y)) years.set(y, new Map());
-  const months = years.get(y)!;
-  if (!months.has(m)) months.set(m, []);
-  months.get(m)!.push(post);
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(post);
 }
-const pad = (n: number) => String(n).padStart(2, "0");
-const yKeys = [...years.keys()];
-let first = true;
+const yKeys = [...byYear.keys()];
 ---
 <ReadingLayout title={`Journal · ${site.name}`} active="journal" pageTitle="Journal" description={site.description}>
   {yKeys.map((y) => (
-    <div id={`year-${y}`} class="archive-year">
-      {[...years.get(y)!.keys()].map((m) => (
-        <section id={`month-${y}-${pad(m)}`} class="archive-month" aria-labelledby={`label-${y}-${pad(m)}`}>
-          <h2 id={`label-${y}-${pad(m)}`}>{y} · {pad(m)}</h2>
-          <ul class="entry-list">
-            {years.get(y)!.get(m)!.map((post) => (
-              <li>
-                <a href={postHref(post)}>
-                  <time datetime={`${y}-${pad(m)}-${pad(post.data.pubDate.getUTCDate())}`}>{formatShortDate(post.data.pubDate)}</time>
-                  {post.data.title?.trim()
-                    ? <span>{displayTitle(post)}</span>
-                    : <span class="archive-excerpt">{excerpt(post)}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <section id={`year-${y}`} class="archive-month archive-year" aria-labelledby={`label-${y}`}>
+      <h2 id={`label-${y}`}>{y}</h2>
+      <ul class="entry-list">
+        {byYear.get(y)!.map((post) => (
+          <li>
+            <a href={postHref(post)}>
+              <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{formatShortDate(post.data.pubDate)}</time>
+              {post.data.title?.trim()
+                ? <span>{displayTitle(post)}</span>
+                : <span class="archive-excerpt">{excerpt(post)}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   ))}
 
   <Fragment slot="side">
-    <nav class="archive-nav" aria-label="按月查找">
-      {yKeys.map((y) => (
-        <>
-          <h2>{y}</h2>
-          <div>
-            {[...years.get(y)!.keys()].map((m) => {
-              const current = first ? "location" : undefined;
-              first = false;
-              return <a href={`#month-${y}-${pad(m)}`} aria-label={`${y} 年 ${pad(m)} 月`} aria-current={current}>{pad(m)}</a>;
-            })}
-          </div>
-        </>
-      ))}
+    <nav class="archive-nav" aria-label="按年查找">
+      <div>
+        {yKeys.map((y, i) => (
+          <a href={`#year-${y}`} aria-label={`${y} 年`} aria-current={i === 0 ? "location" : undefined}>{y}</a>
+        ))}
+      </div>
     </nav>
     <TagList posts={posts} />
   </Fragment>
