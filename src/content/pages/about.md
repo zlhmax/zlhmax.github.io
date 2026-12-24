@@ -11,12 +11,12 @@ links:
 
 下班以后是另一套：带着相机出门，把路上看到的光、颜色和天气记下来；坐下来写东西，关于 AutoCAD、Markdown、建站和 AI 工具，以及一些不必有结论的日常。
 
-这个站就是这两半的合集：**Itinerary** 是七组旅行照片，**Journal** 是十篇长短不一的文章。它是 Astro 生成的静态页面，挂在 GitHub Pages 上，没有服务器、没有数据库。
+这个站就是这两半的合集：**Itinerary** 是七组旅行照片，**Journal** 是11篇长短不一的文章。它是 Astro 生成的静态页面，挂在 GitHub Pages 上，没有服务器、没有数据库。
 
 ## Expertise
 
 <ul class="about-exp">
-<li><span class="about-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10.5l2.2 2.2 3.8-4"/></svg></span><div><b>质量与供应链</b><p>供应商质量管理、出货检验（AQL）、质量改善与成本追踪。在亚洲的工厂里做这些事，靠的是数据、标准和现场。</p></div></li>
+<li><span class="about-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10.5l2.2 2.2 3.8-4"/></svg></span><div><b>工作</b><p>供应链质量管理，经常出差到亚洲不同的工厂。</p></div></li>
 <li><span class="about-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l1.6-2.5h6.8L17 8h4v11H3z"/><circle cx="12" cy="13.5" r="3.2"/></svg></span><div><b>摄影</b><p>七组旅行照片按时间线整理：吴哥窟的雨季下午、黄鹤楼下的一圈、黄山的清晨、东山岛的海、晋江的早晨。不追器材，追光。</p></div></li>
 <li><span class="about-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><div><b>写作与 AI 工具</b><p>AutoCAD、Markdown 与建站的笔记；用 AI 代理（Hermes Agent）搭站、剪视频、整理报告。</p></div></li>
 </ul>
