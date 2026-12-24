@@ -1,9 +1,9 @@
 {
-  "name": "standpie-astro",
+  "name": "textmax-astro",
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "A two-column reading blog built with Astro, following the layout of standpie.com.",
+  "description": "A two-column reading blog built with Astro, following the layout of textmax.com.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

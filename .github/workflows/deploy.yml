@@ -1,4 +1,4 @@
-# 部署站点到 GitHub Pages（新站 standpie-astro；站点为根域名 www.lhzhang.cn，CNAME）
+# 部署站点到 GitHub Pages（新站 textmax-astro；站点为根域名 www.lhzhang.cn，CNAME）
 name: Deploy to GitHub Pages
 
 on:
