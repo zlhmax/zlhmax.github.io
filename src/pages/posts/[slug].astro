@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import ReadingLayout from "../../layouts/ReadingLayout.astro";
 import RecentPosts from "../../components/RecentPosts.astro";
+import TagList from "../../components/TagList.astro";
 import CommentsDialog from "../../components/CommentsDialog.astro";
 import { descriptionOf, displayTitle, formatDate, formatLongDate, getPosts, postHref, readingMinutes, type Post } from "../../lib/posts";
 import { site } from "../../consts";
@@ -17,6 +18,7 @@ export async function getStaticPaths() {
 interface Props { post: Post; newer: Post | null; older: Post | null; recent: Post[] }
 const { post, newer, older, recent } = Astro.props;
 const { Content } = await render(post);
+const allPosts = await getPosts();
 const title = post.data.title?.trim();
 const label = displayTitle(post);
 const date = post.data.pubDate;
@@ -77,6 +79,7 @@ const arrow = "m4 12 8-8M5 4h7v7";
       </nav>
     )}
     <RecentPosts posts={recent} />
+    <TagList posts={allPosts} />
   </Fragment>
 
   <CommentsDialog slot="dialogs" />

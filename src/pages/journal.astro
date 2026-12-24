@@ -1,6 +1,7 @@
 ---
 import ReadingLayout from "../layouts/ReadingLayout.astro";
 import { formatShortDate, displayTitle, excerpt, getPosts, postHref, type Post } from "../lib/posts";
+import TagList from "../components/TagList.astro";
 import { site } from "../consts";
 
 const posts = await getPosts();
@@ -55,10 +56,7 @@ let first = true;
         </>
       ))}
     </nav>
-    <div class="journal-comic" role="img" aria-label="四格漫画里，戴帽子的小狗切了一块派，端起来看了看，放在一旁继续睡觉。">
-      <img src="/assets/journal-1.webp" width="976" height="476" loading="lazy" alt="" />
-      <img src="/assets/journal-2.webp" width="976" height="476" loading="lazy" alt="" />
-    </div>
+    <TagList posts={posts} />
   </Fragment>
 
   <script slot="head" is:inline src="/assets/journal.js" defer></script>

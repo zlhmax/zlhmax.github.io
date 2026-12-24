@@ -1,0 +1,31 @@
+---
+// 标签总览（移植旧站 /tags/ 的 Topics 页面）：每个标签 + 文章数 + 最新 3 篇
+import ReadingLayout from "../../layouts/ReadingLayout.astro";
+import RecentPosts from "../../components/RecentPosts.astro";
+import { displayTitle, getPosts, groupByTag, postHref } from "../../lib/posts";
+import { site } from "../../consts";
+
+const posts = await getPosts();
+const tags = groupByTag(posts);
+const count = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
+---
+<ReadingLayout title={`Tags · ${site.name}`} active="journal" pageTitle="Tags" description="Every topic lhZhang writes about, and how often.">
+  <p class="tags-lede">Every topic lhZhang writes about, and how often.</p>
+  <ul class="topics-index">
+    {tags.map((entry) => (
+      <li class="topics-index__item">
+        <h2 class="topics-index__name"><a href={`/tags/${entry.slug}/`}>{entry.tag}</a></h2>
+        <p class="topics-index__count">{count(entry.count)}</p>
+        <ul class="topics-index__posts">
+          {entry.posts.slice(0, 3).map((post) => (
+            <li><a href={postHref(post)}>{displayTitle(post)}</a></li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
+
+  <Fragment slot="side">
+    <RecentPosts posts={posts.slice(0, 5)} />
+  </Fragment>
+</ReadingLayout>

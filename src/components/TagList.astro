@@ -1,0 +1,19 @@
+---
+// 右栏/标签页共用的标签胶囊列表（移植旧站首页页尾 TAGS：胶囊 + 计数，虚线圆角边框），现在可点击进入 /tags/<slug>/
+import { collectTags, tagSlug, type Post } from "../lib/posts";
+
+interface Props {
+  posts: Post[];
+  heading?: string | null;
+}
+const { posts, heading = "Tags" } = Astro.props;
+const tags = collectTags(posts);
+---
+<aside class="tag-widget" aria-label="标签">
+  {heading && <h2><a href="/tags/">{heading}</a></h2>}
+  <ul class="tag-list">
+    {tags.map((t) => (
+      <li><a class="tag" href={`/tags/${tagSlug(t.tag)}/`}>{t.tag}<span class="tag__count">{t.count}</span></a></li>
+    ))}
+  </ul>
+</aside>

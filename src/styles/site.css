@@ -1,7 +1,7 @@
 /* 本站定制：SVG 字标尺寸微调（lhzhang）、导航间距、About 头像、首页列表排版等 */
 
 /* 字标是 SVG（viewBox 0 0 7245 1932，宽高比 3.75）：把 --mark-width 由 31.25vw 微调为 29.4vw，
-   使字标 x-height 与原参考站 standpie 字标一致（1440 视口：宽约 305px、高约 81px、x-height≈47px） */
+   使字标 x-height 与原参考站 textmax 字标一致（1440 视口：宽约 305px、高约 81px、x-height≈47px） */
 @media (min-width: 961px) {
   .reading-index {
     /* 字标再缩到 0.618 倍：29.4vw × 0.618 = 18.17vw（上限 448 × 0.618 ≈ 277px）
@@ -80,7 +80,7 @@
   font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 18px;
   font-weight: 400;
-  line-height: 1.95; /* 行高按参考站 standpie 首页摘要：1.95（18px → 35.1px） */
+  line-height: 1.95; /* 行高按参考站 textmax 首页摘要：1.95（18px → 35.1px） */
   letter-spacing: normal;
   font-variation-settings: "opsz" 18;
   color: var(--home-muted);
@@ -711,3 +711,94 @@
     margin-inline: 0;
   }
 }
+
+/* 首页右栏标签区：移植旧站首页页尾 TAGS 的胶囊样式（虚线圆角胶囊、标签名+计数）
+   字体/颜色用本站 token（system-ui、--muted、--line），以适配首页右栏格式 */
+.tag-widget .tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tag-widget .tag-list li { margin: 0; padding: 0; }
+.tag-widget .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-block-size: 2.25rem;      /* 36px，同旧站 */
+  padding: 0.25em 0.8em;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--body-font);
+  font-size: 0.792rem;          /* 12.672px，同旧站 --step--2 */
+  font-weight: 530;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tag-widget .tag__count { color: inherit; }
+
+.tag-widget a.tag { transition: color .15s ease, border-color .15s ease; }
+.tag-widget a.tag:hover, .tag-widget a.tag:focus-visible { color: var(--accent); border-color: var(--accent); }
+
+/* ---- /tags/ 标签总览页（移植旧站 Topics 页面，配色/字体用新站 token） ---- */
+.tags-lede {
+  margin: 0 0 26px;
+  color: var(--muted);
+  font-family: var(--font-display, "Fraunces Variable", Georgia, serif);
+  font-size: 19px;
+  line-height: 1.45;
+}
+.topics-index {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px dashed var(--line);
+}
+.topics-index__item {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding-block: 26px;
+  border-block-end: 1px dashed var(--line);
+}
+.topics-index__name {
+  margin: 0;
+  font-family: var(--font-display, "Fraunces Variable", Georgia, serif);
+  font-size: 30px;
+  font-weight: 520;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.topics-index__name a { color: inherit; text-decoration: none; }
+.topics-index__name a:hover, .topics-index__name a:focus-visible { color: var(--accent); }
+.topics-index__count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.topics-index__posts {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.topics-index__posts a { color: var(--muted); text-decoration: none; }
+.topics-index__posts a:hover, .topics-index__posts a:focus-visible { color: var(--accent); text-decoration: underline; }
+@media (min-width: 48rem) { .topics-index { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 72rem) { .topics-index { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .topics-index__name { font-size: 25px; } .tags-lede { font-size: 17px; } }
+
+/* 右栏 Tags 标题链接到 /tags/ 列表页 */
+.tag-widget h2 a { color: inherit; text-decoration: none; }
+.tag-widget h2 a:hover, .tag-widget h2 a:focus-visible { color: var(--accent); }

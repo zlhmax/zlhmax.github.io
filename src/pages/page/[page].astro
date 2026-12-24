@@ -2,6 +2,7 @@
 import ReadingLayout from "../../layouts/ReadingLayout.astro";
 import HomeFeed from "../../components/HomeFeed.astro";
 import RecentPosts from "../../components/RecentPosts.astro";
+import TagList from "../../components/TagList.astro";
 import { getPosts } from "../../lib/posts";
 import { PAGE_SIZE, site } from "../../consts";
 
@@ -20,6 +21,7 @@ const slice = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   <Fragment slot="side">
     {slice.length === 0 && <p class="empty"><p>没有更多文章了。</p></p>}
     <RecentPosts posts={slice} mode="anchors" limit={5} />
+    <TagList posts={posts} />
   </Fragment>
   <script slot="head" is:inline src="/assets/post-transition.js" defer></script>
 </ReadingLayout>

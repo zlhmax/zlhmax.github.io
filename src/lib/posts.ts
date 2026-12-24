@@ -90,3 +90,40 @@ export function readingMinutes(post: Post): number {
 export function postHref(post: Post): string {
   return `/posts/${post.id}/`;
 }
+
+/** 标签 → URL 片段：小写、空格换连字符（"Site building" → "site-building"） */
+export function tagSlug(tag: string): string {
+  return tag.trim().toLowerCase().replace(/\s+/g, "-");
+}
+
+/** 汇总所有标签（保留首次出现的显示名），按名称排序 */
+export function collectTags(posts: Post[]): { tag: string; slug: string; count: number }[] {
+  const map = new Map<string, { tag: string; count: number }>();
+  for (const post of posts) {
+    for (const t of post.data.tags ?? []) {
+      const slug = tagSlug(t);
+      const hit = map.get(slug);
+      if (hit) hit.count += 1;
+      else map.set(slug, { tag: t, count: 1 });
+    }
+  }
+  return [...map.entries()]
+    .map(([slug, v]) => ({ tag: v.tag, slug, count: v.count }))
+    .sort((a, b) => a.tag.localeCompare(b.tag, "en", { sensitivity: "base" }));
+}
+
+/** 按标签分组（保留该标签下全部文章，按日期倒序，同 getPosts），按文章数降序、同数按名称排序 */
+export function groupByTag(posts: Post[]): { tag: string; slug: string; count: number; posts: Post[] }[] {
+  const map = new Map<string, { tag: string; posts: Post[] }>();
+  for (const post of posts) {
+    for (const t of post.data.tags ?? []) {
+      const slug = tagSlug(t);
+      const hit = map.get(slug);
+      if (hit) hit.posts.push(post);
+      else map.set(slug, { tag: t, posts: [post] });
+    }
+  }
+  return [...map.entries()]
+    .map(([slug, v]) => ({ tag: v.tag, slug, count: v.posts.length, posts: v.posts }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "en", { sensitivity: "base" }));
+}
