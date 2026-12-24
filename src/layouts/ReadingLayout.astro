@@ -11,11 +11,13 @@ import "../styles/dialog.css";
 import "../styles/prose-extras.css";
 import "../styles/site.css";
 import "../styles/itinerary.css";
+import "../styles/search.css";
 import BaseHead from "../components/BaseHead.astro";
 import Wordmark from "../components/Wordmark.astro";
 import SiteNav from "../components/SiteNav.astro";
 import Footer from "../components/Footer.astro";
 import IntroNote from "../components/IntroNote.astro";
+import SearchDialog from "../components/SearchDialog.astro";
 import { site } from "../consts";
 
 interface Props {
@@ -72,6 +74,7 @@ const {
         </div>
       </div>
     </div>
-    <slot name="dialogs" />
+    <SearchDialog />
+      <slot name="dialogs" />
   </body>
 </html>

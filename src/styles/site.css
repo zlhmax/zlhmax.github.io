@@ -25,16 +25,22 @@
   margin-bottom: clamp(20px, 2.8vw, 38px);
 }
 
-/* 导航加入 Itinerary（5 项 + 主题按钮）后，收紧间距以免溢出色栏 / 窄屏 */
-@media (min-width: 961px) {
-  .site-nav {
-    gap: clamp(9px, 1.6vw - 6px, 22px);
-  }
+/* 导航加入 Itinerary + 放大镜搜索按钮（4 链接 + 搜索 + 主题按钮）后：
+   字号略调小（原 clamp(15px, 1.15vw, 17px)）；6 项用 space-between 撑满整栏（占位总宽 = 右栏宽度），
+   图标按钮的盒宽 = 字形宽（放大镜 18px / 主题圆 36px、手机 32px），使 5 处视觉间距均匀一致且首尾贴齐左右边缘。 */
+.site-nav {
+  font-size: clamp(13.5px, 1.04vw, 15px);
+  justify-content: space-between;
+  gap: clamp(4px, 0.8vw, 10px);
 }
+.site-nav .search-open { width: 18px; margin-left: 0; margin-right: 0; }
+.site-nav .theme-toggle { width: 36px; margin-left: 0; margin-right: 0; }
 @media (max-width: 560px) {
-  .site-nav {
-    gap: clamp(8px, 3vw, 18px);
-  }
+  .site-nav { font-size: 13px; gap: 4px; }
+  .site-nav .theme-toggle { width: 32px; }
+}
+@media (max-width: 340px) {
+  .site-nav { font-size: 12px; gap: 3px; }
 }
 
 /* About 为当前页时，隐藏外链箭头，只保留当前页标记 ↓（避免 About↗↓） */
@@ -547,7 +553,7 @@
 .intro-note__note {
   margin: 0;
   font-family: "Caveat Variable", "Segoe UI", cursive;
-  font-size: 1.2rem; /* 15.2px → 19.2px（+4px） */
+  font-size: 17.2px; /* 1.2rem(19.2px) → 17.2px（−2px） */
   line-height: 1.3;
   color: color-mix(in oklab, var(--muted) 75%, var(--paper));
 }
@@ -802,3 +808,6 @@
 /* 右栏 Tags 标题链接到 /tags/ 列表页 */
 .tag-widget h2 a { color: inherit; text-decoration: none; }
 .tag-widget h2 a:hover, .tag-widget h2 a:focus-visible { color: var(--accent); }
+
+/* 页头（站名）下沿 → 文章列表 / 右栏顶部的间距：桌面双栏统一 48px（原 --lead: clamp(44px, 4.4vw, 70px)） */
+.reading-page { --lead: 48px; }
