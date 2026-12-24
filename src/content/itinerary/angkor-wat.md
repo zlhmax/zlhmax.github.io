@@ -3,6 +3,7 @@ title: "Angkor Wat"
 location: "Cambodia · Siem Reap"
 year: 2026
 order: 1
+tags: ["Travel Photography"]
 summary: "柬埔寨暹粒 · 吴哥窟的一日：护城河倒影、廊柱光影与五塔剪影"
 gallery:
   - image: /images/itinerary/angkor-wat/IMG_20260626_162745.jpg

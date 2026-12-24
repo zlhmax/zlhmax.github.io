@@ -38,6 +38,7 @@ const itinerary = defineCollection({
     year: z.number().optional(),
     order: z.number().default(0),
     summary: z.string().optional(),
+    tags: z.array(z.string()).default([]),
     gallery: z
       .array(z.object({ image: z.string(), alt: z.string().optional() }))
       .default([]),

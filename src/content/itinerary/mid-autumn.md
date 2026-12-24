@@ -3,6 +3,7 @@ title: "Mid-Autumn"
 location: "Mid-Autumn"
 year: 2026
 order: 7
+tags: ["Travel Photography"]
 summary: "中秋出行 · 月亮、咖啡与舷窗外的海湾 —— 人在旅途，月亮替我们团圆"
 gallery:
   - image: /images/itinerary/mid-autumn/mid-autumn-01.jpg

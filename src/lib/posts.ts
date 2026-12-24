@@ -91,39 +91,47 @@ export function postHref(post: Post): string {
   return `/posts/${post.id}/`;
 }
 
+import type { Trip } from "./itinerary";
+
 /** 标签 → URL 片段：小写、空格换连字符（"Site building" → "site-building"） */
 export function tagSlug(tag: string): string {
   return tag.trim().toLowerCase().replace(/\s+/g, "-");
 }
 
-/** 汇总所有标签（保留首次出现的显示名），按名称排序 */
-export function collectTags(posts: Post[]): { tag: string; slug: string; count: number }[] {
+/** 汇总所有标签（文章 + 行程），保留首次出现的显示名，按名称排序 */
+export function collectTags(posts: Post[], trips: Trip[] = []): { tag: string; slug: string; count: number }[] {
   const map = new Map<string, { tag: string; count: number }>();
-  for (const post of posts) {
-    for (const t of post.data.tags ?? []) {
-      const slug = tagSlug(t);
-      const hit = map.get(slug);
-      if (hit) hit.count += 1;
-      else map.set(slug, { tag: t, count: 1 });
-    }
-  }
+  const add = (t: string) => {
+    const slug = tagSlug(t);
+    const hit = map.get(slug);
+    if (hit) hit.count += 1;
+    else map.set(slug, { tag: t, count: 1 });
+  };
+  for (const post of posts) for (const t of post.data.tags ?? []) add(t);
+  for (const trip of trips) for (const t of trip.data.tags ?? []) add(t);
   return [...map.entries()]
     .map(([slug, v]) => ({ tag: v.tag, slug, count: v.count }))
     .sort((a, b) => a.tag.localeCompare(b.tag, "en", { sensitivity: "base" }));
 }
 
-/** 按标签分组（保留该标签下全部文章，按日期倒序，同 getPosts），按文章数降序、同数按名称排序 */
-export function groupByTag(posts: Post[]): { tag: string; slug: string; count: number; posts: Post[] }[] {
-  const map = new Map<string, { tag: string; posts: Post[] }>();
-  for (const post of posts) {
-    for (const t of post.data.tags ?? []) {
-      const slug = tagSlug(t);
-      const hit = map.get(slug);
-      if (hit) hit.posts.push(post);
-      else map.set(slug, { tag: t, posts: [post] });
+/** 按标签分组（文章 + 行程），按总数降序、同数按名称排序 */
+export function groupByTag(
+  posts: Post[],
+  trips: Trip[] = [],
+): { tag: string; slug: string; count: number; posts: Post[]; trips: Trip[] }[] {
+  const map = new Map<string, { tag: string; posts: Post[]; trips: Trip[] }>();
+  const bucket = (t: string) => {
+    const slug = tagSlug(t);
+    let hit = map.get(slug);
+    if (!hit) {
+      hit = { tag: t, posts: [], trips: [] };
+      map.set(slug, hit);
     }
-  }
+    return hit;
+  };
+  for (const post of posts) for (const t of post.data.tags ?? []) bucket(t).posts.push(post);
+  for (const trip of trips) for (const t of trip.data.tags ?? []) bucket(t).trips.push(trip);
   return [...map.entries()]
-    .map(([slug, v]) => ({ tag: v.tag, slug, count: v.posts.length, posts: v.posts }))
+    .map(([slug, v]) => ({ tag: v.tag, slug, count: v.posts.length + v.trips.length, posts: v.posts, trips: v.trips }))
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "en", { sensitivity: "base" }));
 }

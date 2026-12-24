@@ -3,6 +3,7 @@ title: "Yellow Crane Tower"
 location: "Wuhan"
 year: 2026
 order: 2
+tags: ["Travel Photography"]
 summary: "武汉黄鹤楼 · 长江大桥、五层飞檐，与檐下的绿瓦红柱"
 gallery:
   - image: /images/itinerary/wuhan-yellow-crane-tower/wuhan-yellow-crane-tower-01.jpg

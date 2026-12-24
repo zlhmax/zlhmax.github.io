@@ -3,6 +3,7 @@ title: "Jinjiang Morning"
 location: "Fujian · Morning"
 year: 2018
 order: 5
+tags: ["Travel Photography"]
 summary: "早晨的晋江 · 滨江绿道、晨跑的人，与江对岸的城市"
 gallery:
   - image: /images/itinerary/jinjiang-morning/jinjiang-morning-01.jpg

@@ -1,13 +1,21 @@
 ---
-// 标签总览（移植旧站 /tags/ 的 Topics 页面）：每个标签 + 文章数 + 最新 3 篇
+// 标签总览（移植旧站 /tags/ 的 Topics 页面）：每个标签 + 数量 + 最新 3 条（文章 / 行程）
 import ReadingLayout from "../../layouts/ReadingLayout.astro";
 import RecentPosts from "../../components/RecentPosts.astro";
 import { displayTitle, getPosts, groupByTag, postHref } from "../../lib/posts";
+import { getTrips, tripHref } from "../../lib/itinerary";
 import { site } from "../../consts";
 
 const posts = await getPosts();
-const tags = groupByTag(posts);
-const count = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
+const trips = await getTrips();
+const tags = groupByTag(posts, trips);
+const tripsNewest = [...trips].sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0) || (a.data.order ?? 0) - (b.data.order ?? 0));
+const countLabel = (p: number, t: number) =>
+  [p ? `${p} ${p === 1 ? "post" : "posts"}` : "", t ? `${t} ${t === 1 ? "trip" : "trips"}` : ""].filter(Boolean).join(" · ");
+const itemsOf = (entry: (typeof tags)[number]) => [
+  ...entry.posts.map((post) => ({ href: postHref(post), title: displayTitle(post) })),
+  ...tripsNewest.filter((trip) => entry.trips.includes(trip)).map((trip) => ({ href: tripHref(trip), title: trip.data.title })),
+].slice(0, 3);
 ---
 <ReadingLayout title={`Tags · ${site.name}`} active="journal" pageTitle="Tags" description="Every topic lhZhang writes about, and how often.">
   <p class="tags-lede">Every topic lhZhang writes about, and how often.</p>
@@ -15,10 +23,10 @@ const count = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
     {tags.map((entry) => (
       <li class="topics-index__item">
         <h2 class="topics-index__name"><a href={`/tags/${entry.slug}/`}>{entry.tag}</a></h2>
-        <p class="topics-index__count">{count(entry.count)}</p>
+        <p class="topics-index__count">{countLabel(entry.posts.length, entry.trips.length)}</p>
         <ul class="topics-index__posts">
-          {entry.posts.slice(0, 3).map((post) => (
-            <li><a href={postHref(post)}>{displayTitle(post)}</a></li>
+          {itemsOf(entry).map((item) => (
+            <li><a href={item.href}>{item.title}</a></li>
           ))}
         </ul>
       </li>

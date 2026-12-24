@@ -3,6 +3,7 @@ title: "Takeoff, Air, Landing"
 location: "Sky · Clouds · Flight"
 year: 2018
 order: 6
+tags: ["Travel Photography"]
 summary: "起飞 空中 着落 · 舷窗外的机场、云海与落日"
 gallery:
   - image: /images/itinerary/takeoff-air-landing/takeoff-air-landing-01.jpg

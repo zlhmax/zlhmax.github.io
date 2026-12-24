@@ -3,6 +3,7 @@ title: "Dongshan Island"
 location: "Fujian · Island"
 year: 2022
 order: 4
+tags: ["Travel Photography"]
 summary: "福建东山岛 · 海浪、云层，与被云压住的山脊"
 gallery:
   - image: /images/itinerary/dongshan-island/dongshan-island-01.jpg

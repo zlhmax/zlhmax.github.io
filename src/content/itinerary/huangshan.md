@@ -3,6 +3,7 @@ title: "Huangshan"
 location: "Huangshan"
 year: 2021
 order: 3
+tags: ["Travel Photography"]
 summary: "TB 之黄山旅游 · 松奇，山险，云海，景美 —— 黄山归来不看岳"
 gallery:
   - image: /images/itinerary/huangshan/huangshan-01.jpg
