@@ -826,3 +826,19 @@
   .about-sheet .note-body p:has(> img) { margin-block: 24px; }
   .about-sheet .note-body p:has(> img) + h2 { margin-block-start: 24px; }
 }
+
+/* 标签详情页的 "Journal · N" / "Itinerary · N" 标题：字体样式与大小同 /tags/ 总览页的标签名（.topics-index__name） */
+.tag-group h2 {
+  font-family: var(--font-display, "Fraunces Variable", Georgia, serif);
+  font-size: 30px;
+  font-weight: 520;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin-block-end: 36px;
+  padding-block-end: 24px;
+  border-block-end: 1px dashed var(--line); /* 与页脚 / 字标后横线同款虚线 */
+}
+.tag-group h2 + .entry-list { margin-block-start: 0; }
+@media (max-width: 640px) {
+  .tag-group h2 { font-size: 25px; }
+}

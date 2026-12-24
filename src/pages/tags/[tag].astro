@@ -31,8 +31,8 @@ const tripsNewest = [...taggedTrips].sort((a, b) => sortKey(b) - sortKey(a) || (
 ---
 <ReadingLayout title={`${tag} · Tags · ${site.name}`} active="journal" pageTitle={tag} description={`带「${tag}」标签的内容`}>
   {tagged.length > 0 && (
-    <section class="archive-month" aria-label={`带 ${tag} 标签的文章`}>
-      <h2>文章 · {tagged.length}</h2>
+    <section class="archive-month tag-group" aria-label={`Journal tagged ${tag}`}>
+      <h2>Journal · {tagged.length}</h2>
       <ul class="entry-list">
         {tagged.map((post) => (
           <li>
@@ -48,8 +48,8 @@ const tripsNewest = [...taggedTrips].sort((a, b) => sortKey(b) - sortKey(a) || (
     </section>
   )}
   {taggedTrips.length > 0 && (
-    <section class="archive-month" aria-label={`带 ${tag} 标签的照片内容页`}>
-      <h2>行程 · {taggedTrips.length}</h2>
+    <section class="archive-month tag-group" aria-label={`Itinerary tagged ${tag}`}>
+      <h2>Itinerary · {taggedTrips.length}</h2>
       <ul class="entry-list">
         {tripsNewest.map((trip) => {
           const d = tripDate(trip);
