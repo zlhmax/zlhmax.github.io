@@ -96,7 +96,7 @@ svg.brand-wordmark { display: block; width: calc(var(--mark-width) * var(--mark-
   --section-gap: clamp(16px, 5svh - 20px, 24px);
   padding-block: var(--lead) var(--section-gap);
 }
-.side-content > * + :where(:not(.journal-comic)) {
+.side-content > * + * {
   /* The last link already supplies part of the space above the rule. */
   margin-top: calc(var(--section-gap) - var(--link-pad));
   border-top: var(--sidebar-rule);
@@ -127,9 +127,6 @@ svg.brand-wordmark { display: block; width: calc(var(--mark-width) * var(--mark-
 .post-step strong { min-width: 0; font-weight: 400; text-wrap: balance; }
 
 .reading-column main { flex: 1; padding-block: var(--lead) 64px; }
-.about-comic, .journal-comic img { display: block; width: 100%; height: auto; }
-[data-theme=night] :is(.about-comic, .journal-comic) { filter: invert(1) brightness(.82); }
-.about-comic { margin-bottom: clamp(24px, 3vw, 44px); }
 .notes > .note:first-child { scroll-margin-block-start: calc(var(--head) + var(--lead)); }
 .notes > .note + .note {
   --space: clamp(32px, 3.125vw, 50px);
@@ -269,7 +266,6 @@ svg.brand-wordmark { display: block; width: calc(var(--mark-width) * var(--mark-
 .entry-list time { flex: none; order: 1; margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
 .archive-excerpt { color: color-mix(in srgb, var(--ink) 59%, var(--paper)); }
 .archive-month + .archive-month, .archive-year + .archive-year { margin-top: clamp(32px, 3.25vw, 48px); }
-.journal-comic { margin-top: var(--section-gap); }
 .archive-nav h2 { margin-bottom: 18px; }
 .archive-nav div + h2 { margin-top: 32px; }
 .archive-nav > div {
@@ -302,8 +298,6 @@ svg.brand-wordmark { display: block; width: calc(var(--mark-width) * var(--mark-
   .reading-index, .site-nav { padding-block-start: var(--gutter); }
   .reading-index { gap: var(--gutter); }
   .reading-index::after { content: ""; flex: 1; border-top: var(--reading-rule); }
-  /* Align the first panel's top stroke with the sidebar heading. */
-  .about-comic { margin-top: 8px; }
   /* Keep the original home link and both independently tinted SVG halves. */
   .reading-index.is-pinned .index-title a {
     --length: calc(var(--mark-width) * var(--mark-scale) * .46);
@@ -336,10 +330,8 @@ svg.brand-wordmark { display: block; width: calc(var(--mark-width) * var(--mark-
   }
   .side-content::-webkit-scrollbar { display: none; }
   /* Let the illustration give up space before the sidebar needs to scroll. */
-  .side-content > :is(nav, aside, .journal-comic) { flex: none; }
-  .archive-nav, .journal-comic { max-width: 396px; }
-  /* Match the 22px gutter between panels in each 976px strip. */
-  .journal-comic img + img { margin-top: calc(100% * 22 / 976); }
+  .side-content > :is(nav, aside) { flex: none; }
+  .archive-nav { max-width: 396px; }
   .home-art { grid-template-rows: minmax(0, 1fr); min-height: 124px; padding-top: 8px; }
   .home-art > * { width: min(68%, 312px); max-height: 100%; object-fit: contain; }
 }
@@ -397,8 +389,7 @@ svg.brand-wordmark { display: block; width: calc(var(--mark-width) * var(--mark-
     padding-block: var(--section-gap);
   }
   .side-content:not(:has(.home-art)) { border-top: var(--sidebar-rule); }
-  .journal-comic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .archive-nav > div, .journal-comic { gap: min(1vw, 8px) calc(100% * 22 / 1974); }
+  .archive-nav > div { gap: min(1vw, 8px) calc(100% * 22 / 1974); }
   .archive-nav a:focus-visible { outline-offset: -5px; }
   .home-art > * { width: min(60%, 220px); }
   .recent-posts a[href^="#post-"] svg { transform: rotate(180deg); }

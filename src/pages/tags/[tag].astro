@@ -3,7 +3,7 @@ import ReadingLayout from "../../layouts/ReadingLayout.astro";
 import RecentPosts from "../../components/RecentPosts.astro";
 import TagList from "../../components/TagList.astro";
 import { displayTitle, excerpt, formatShortDate, getPosts, postHref, tagSlug, type Post } from "../../lib/posts";
-import { getTrips, tripHref, tripMeta, type Trip } from "../../lib/itinerary";
+import { getTrips, tripHref, type Trip } from "../../lib/itinerary";
 import { site } from "../../consts";
 
 export async function getStaticPaths() {

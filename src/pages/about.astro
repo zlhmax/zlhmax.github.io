@@ -9,7 +9,6 @@ import { site } from "../consts";
 const [about] = await getCollection("pages", (p) => p.id === "about");
 const { Content } = await render(about);
 const posts = await getPosts();
-const arrow = "m4 12 8-8M5 4h7v7";
 ---
 <ReadingLayout title={`About · ${site.name}`} active="about" pageTitle="About">
   <article class="about-sheet">
