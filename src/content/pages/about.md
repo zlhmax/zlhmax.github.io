@@ -13,6 +13,8 @@ links:
 
 这个站就是这两半的合集：**Itinerary** 是七组旅行照片，**Journal** 是11篇长短不一的文章。它是 Astro 生成的静态页面，挂在 GitHub Pages 上，没有服务器、没有数据库。
 
+![秋天的白桦林与山坡](/images/about/autumn-forest.webp)
+
 ## Expertise
 
 <ul class="about-exp">

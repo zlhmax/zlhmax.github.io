@@ -811,3 +811,18 @@
 
 /* 页头（站名）下沿 → 文章列表 / 右栏顶部的间距：桌面双栏统一 48px（原 --lead: clamp(44px, 4.4vw, 70px)） */
 .reading-page { --lead: 48px; }
+
+/* About 正文插图（正文与 Expertise 之间）：整栏宽、圆角细边，上下各留 33px（手机 24px） */
+.about-sheet .note-body p:has(> img) { margin-block: 33px; }
+.about-sheet .note-body p:has(> img) img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(60, 60, 67, 0.21);
+}
+.about-sheet .note-body p:has(> img) + h2 { margin-block-start: 33px; }
+@media (max-width: 960px) {
+  .about-sheet .note-body p:has(> img) { margin-block: 24px; }
+  .about-sheet .note-body p:has(> img) + h2 { margin-block-start: 24px; }
+}
