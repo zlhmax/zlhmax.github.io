@@ -3,13 +3,14 @@
 import ReadingLayout from "../../layouts/ReadingLayout.astro";
 import RecentPosts from "../../components/RecentPosts.astro";
 import { displayTitle, getPosts, groupByTag, postHref } from "../../lib/posts";
-import { getTrips, tripHref } from "../../lib/itinerary";
+import { getTrips, tripDate, tripHref } from "../../lib/itinerary";
 import { site } from "../../consts";
 
 const posts = await getPosts();
 const trips = await getTrips();
 const tags = groupByTag(posts, trips);
-const tripsNewest = [...trips].sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0) || (a.data.order ?? 0) - (b.data.order ?? 0));
+const sortKey = (t: (typeof trips)[number]) => tripDate(t)?.valueOf() ?? Date.UTC(t.data.year ?? 0, 0, 1);
+const tripsNewest = [...trips].sort((a, b) => sortKey(b) - sortKey(a) || (a.data.order ?? 0) - (b.data.order ?? 0));
 const countLabel = (p: number, t: number) =>
   [p ? `${p} ${p === 1 ? "post" : "posts"}` : "", t ? `${t} ${t === 1 ? "trip" : "trips"}` : ""].filter(Boolean).join(" · ");
 const itemsOf = (entry: (typeof tags)[number]) => [

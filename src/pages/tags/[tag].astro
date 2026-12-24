@@ -2,8 +2,8 @@
 import ReadingLayout from "../../layouts/ReadingLayout.astro";
 import RecentPosts from "../../components/RecentPosts.astro";
 import TagList from "../../components/TagList.astro";
-import { displayTitle, excerpt, formatShortDate, getPosts, postHref, tagSlug, type Post } from "../../lib/posts";
-import { getTrips, tripHref, type Trip } from "../../lib/itinerary";
+import { displayTitle, excerpt, formatDate, getPosts, postHref, tagSlug, type Post } from "../../lib/posts";
+import { getTrips, tripDate, tripHref, type Trip } from "../../lib/itinerary";
 import { site } from "../../consts";
 
 export async function getStaticPaths() {
@@ -26,7 +26,8 @@ export async function getStaticPaths() {
 
 const { tag, posts: tagged, trips: taggedTrips } = Astro.props;
 const all = await getPosts();
-const tripsNewest = [...taggedTrips].sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0) || (a.data.order ?? 0) - (b.data.order ?? 0));
+const sortKey = (t: Trip) => tripDate(t)?.valueOf() ?? Date.UTC(t.data.year ?? 0, 0, 1);
+const tripsNewest = [...taggedTrips].sort((a, b) => sortKey(b) - sortKey(a) || (a.data.order ?? 0) - (b.data.order ?? 0));
 ---
 <ReadingLayout title={`${tag} · Tags · ${site.name}`} active="journal" pageTitle={tag} description={`带「${tag}」标签的内容`}>
   {tagged.length > 0 && (
@@ -36,7 +37,7 @@ const tripsNewest = [...taggedTrips].sort((a, b) => (b.data.year ?? 0) - (a.data
         {tagged.map((post) => (
           <li>
             <a href={postHref(post)}>
-              <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{formatShortDate(post.data.pubDate)}</time>
+              <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{formatDate(post.data.pubDate)}</time>
               {post.data.title?.trim()
                 ? <span>{displayTitle(post)}</span>
                 : <span class="archive-excerpt">{excerpt(post)}</span>}
@@ -50,14 +51,21 @@ const tripsNewest = [...taggedTrips].sort((a, b) => (b.data.year ?? 0) - (a.data
     <section class="archive-month" aria-label={`带 ${tag} 标签的照片内容页`}>
       <h2>行程 · {taggedTrips.length}</h2>
       <ul class="entry-list">
-        {tripsNewest.map((trip) => (
-          <li>
-            <a href={tripHref(trip)}>
-              <time datetime={String(trip.data.year ?? "")}>{trip.data.year}</time>
-              <span>{trip.data.title}</span>
-            </a>
-          </li>
-        ))}
+        {tripsNewest.map((trip) => {
+          const d = tripDate(trip);
+          return (
+            <li>
+              <a href={tripHref(trip)}>
+                {d ? (
+                  <time datetime={d.toISOString().slice(0, 10)}>{formatDate(d)}</time>
+                ) : (
+                  <time datetime={String(trip.data.year ?? "")}>{trip.data.year}</time>
+                )}
+                <span>{trip.data.title}</span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
   )}

@@ -36,6 +36,8 @@ const itinerary = defineCollection({
     title: z.string(),
     location: z.string().optional(),
     year: z.number().optional(),
+    /** 完整日期（可选）；标签列表页显示为 月/日/年，缺省时回退到 year */
+    date: z.coerce.date().optional(),
     order: z.number().default(0),
     summary: z.string().optional(),
     tags: z.array(z.string()).default([]),
