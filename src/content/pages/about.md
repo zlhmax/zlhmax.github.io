@@ -11,7 +11,7 @@ links:
 
 空余时间就爱到处走走，看看别处的风景，试试当地的好吃的，也想着把走过的日子都记下来；坐下来就写写字，聊聊 AutoCAD、Markdown、建站和 AI 工具，还有一些想到哪写到哪的日常。
 
-这个站就是这两半的合集：**Itinerary** 是七组旅行照片，**Journal** 是12篇长短不一的文章。它是 Astro 生成的静态页面，挂在 GitHub Pages 上，没有服务器、没有数据库。
+这个站就是这两半的合集：**Itinerary** 是七组旅行照片，**Journal** 是18篇长短不一的文章。它是 Astro 生成的静态页面，挂在 GitHub Pages 上，没有服务器、没有数据库。
 
 ![秋天的白桦林与山坡](/images/about/autumn-forest.webp)
 
