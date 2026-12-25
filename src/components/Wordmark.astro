@@ -1,9 +1,17 @@
 ---
 // 字标：按参考站做法，用 SVG 轮廓（/assets/wordmark.svg，Inter Tight 800 转曲，lhZhang）。
-// 两半 #lh / #zhang —— 后半加 .brand-pie，沿用 journal.css 里「悬停右栏→前半淡出 / 悬停左栏→后半淡出」。
+// 每个字母单独 <g><rect/><use/></g>（透明 rect 作命中区，供 hover 晃动动画，见 /assets/wordmark.js）。
+// 后半 Z-h-a-n-g 包在 .brand-pie 里，沿用 journal.css「悬停右栏→前半淡出 / 悬停左栏→后半淡出」。
 ---
 <svg class="brand-wordmark" viewBox="0 0 7446 1932" fill="currentColor" aria-hidden="true" focusable="false">
   <title>lhZhang</title>
-  <use href="/assets/wordmark.svg#lh" />
-  <use class="brand-pie" href="/assets/wordmark.svg#zhang" />
+  <g><rect x="0" width="374" height="1932" fill="transparent" /><use href="/assets/wordmark.svg?v=2#l" /></g>
+  <g><rect x="374" width="1184" height="1932" fill="transparent" /><use href="/assets/wordmark.svg?v=2#h" /></g>
+  <g class="brand-pie">
+    <g><rect x="1558" width="1270" height="1932" fill="transparent" /><use href="/assets/wordmark.svg?v=2#Z" /></g>
+    <g><rect x="2828" width="1183" height="1932" fill="transparent" /><use href="/assets/wordmark.svg?v=2#h2" /></g>
+    <g><rect x="4011" width="1086" height="1932" fill="transparent" /><use href="/assets/wordmark.svg?v=2#a" /></g>
+    <g><rect x="5097" width="1180" height="1932" fill="transparent" /><use href="/assets/wordmark.svg?v=2#n" /></g>
+    <g><rect x="6277" width="1169" height="1932" fill="transparent" /><use href="/assets/wordmark.svg?v=2#g" /></g>
+  </g>
 </svg>

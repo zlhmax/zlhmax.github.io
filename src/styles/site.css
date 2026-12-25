@@ -827,6 +827,10 @@
   .about-sheet .note-body p:has(> img) + h2 { margin-block-start: 24px; }
 }
 
+/* 字标逐字母 hover 晃动（照参考站 standpie）：字母可溢出字标框、绕自身中心旋转 */
+svg.brand-wordmark { overflow: visible; }
+.brand-wordmark use { pointer-events: none; transform-box: fill-box; transform-origin: center; }
+
 /* 标签详情页的 "Journal · N" / "Itinerary · N" 标题：字体样式与大小同 /tags/ 总览页的标签名（.topics-index__name） */
 .tag-group h2 {
   font-family: var(--font-display, "Fraunces Variable", Georgia, serif);
