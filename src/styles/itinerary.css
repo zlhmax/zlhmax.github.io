@@ -73,7 +73,7 @@
 .trip__sum {
   /* 与原站 .it-row__sum 一致：Source Sans 3 18px / 400 / 1.6 / opsz 18 / muted */
   margin: 0 0 0.6rem;
-  color: var(--home-muted);
+  color: var(--prose-ink); /* 与首页摘要/正文一致 #353d4d（夜间同 --home-muted） */
   font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 18px;
   font-weight: 400;
@@ -94,7 +94,7 @@
 }
 .trip-lede {
   margin: 0 0 var(--paragraph-gap);
-  color: var(--muted);
+  color: var(--prose-ink); /* 内容页正文：与文章正文同色 #353d4d */
   font-size: var(--body-size);
   line-height: 1.95;
   text-wrap: pretty;

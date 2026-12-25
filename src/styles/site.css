@@ -54,10 +54,12 @@
 :root {
   --home-ink: oklch(0.225 0.03 265);
   --home-muted: oklch(0.445 0.03 265);
+  --prose-ink: #353d4d; /* 摘要/正文文字颜色：oklch(0.36 0.03 265)，比 --home-muted 深两档 */
 }
 :root[data-theme="night"] {
   --home-ink: oklch(0.94 0.015 90);
   --home-muted: oklch(0.765 0.02 90);
+  --prose-ink: var(--home-muted); /* 夜间仍用浅色 */
 }
 .home-feed .note-title {
   /* 原站 <html lang="en">：Fraunces 缺中文时 Chromium 回退到无衬线的 Noto Sans SC/雅黑；
@@ -89,7 +91,7 @@
   line-height: 1.95; /* 行高按参考站 textmax 首页摘要：1.95（18px → 35.1px） */
   letter-spacing: normal;
   font-variation-settings: "opsz" 18;
-  color: var(--home-muted);
+  color: var(--prose-ink);
 }
 @media (max-width: 960px) {
   .home-feed .note-body p {
@@ -236,7 +238,7 @@
   line-height: 1.8;
   letter-spacing: normal;
   font-weight: 400;
-  color: var(--home-muted); /* 与首页摘要同色（原 rgba(23,23,26,.92)） */
+  color: var(--prose-ink); /* 与摘要同色 #404858 */
   font-variation-settings: "opsz" 18;
   word-break: normal;
   overflow-wrap: break-word;
@@ -253,7 +255,7 @@
   --astro-code-token-string-expression: #96d0ff;
 }
 :root[data-theme="night"] .note-detail .note-body {
-  color: var(--home-muted); /* 夜晚同首页摘要（--home-muted 夜间值） */
+  color: var(--prose-ink); /* 夜间走 --prose-ink 夜间值 */
 }
 .note-detail .note-body :is(p, ul, ol, blockquote, pre, hr, table, figure) {
   margin-block-end: 0;
