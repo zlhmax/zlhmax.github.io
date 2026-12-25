@@ -1,6 +1,12 @@
 ---
-interface Props { label?: string }
-const { label = "COMMENTS" } = Astro.props;
+// 评论弹窗：giscus（GitHub Discussions 驱动）
+// 首次点开弹窗时才加载 client.js；主题跟随站点 data-theme（day → light，night → transparent_dark）
+// guestbook=true 用于 About 页留言板（标题 GUESTBOOK、strict 匹配）
+interface Props {
+  label?: string;
+  guestbook?: boolean;
+}
+const { label = "COMMENTS", guestbook = false } = Astro.props;
 ---
 <dialog class="site-dialog comments-dialog" id="comments-dialog" aria-labelledby="comments-title">
   <header class="dialog-header">
@@ -8,16 +14,133 @@ const { label = "COMMENTS" } = Astro.props;
     <button class="dialog-close" type="button" aria-label="关闭评论" autofocus><span aria-hidden="true">×</span></button>
   </header>
   <div class="dialog-body comments-copy">
-    <p class="comments-status">评论区由 giscus 提供（需在站点中配置 repo / repoId / category）。</p>
+    <p class="comments-loading" role="status">正在加载评论…</p>
+    <p class="comments-status" role="status" hidden></p>
+    <p class="comments-count" hidden></p>
+    <div class="giscus" id="comments" data-guestbook={guestbook ? "" : undefined} inert></div>
   </div>
 </dialog>
 <script is:inline>
   (() => {
     const trigger = document.querySelector(".comments-open");
-    const dialog = document.getElementById("comments-dialog");
-    if (!trigger || !dialog) return;
-    trigger.addEventListener("click", () => dialog.showModal());
+    const mount = document.querySelector("#comments");
+    if (!trigger || !mount) return;
+    const dialog = mount.closest("dialog");
+    if (!dialog?.showModal) return;
+    const loading = dialog.querySelector(".comments-loading");
+    const status = dialog.querySelector(".comments-status");
+    const count = dialog.querySelector(".comments-count");
+    const guestbook = mount.hasAttribute("data-guestbook");
+    const name = guestbook ? "留言" : "评论";
+    const origin = "https://giscus.app";
+    let script, timeout, ready, loadedFrame, frameTheme;
+
+    function theme() {
+      return document.documentElement.dataset.theme === "day" ? "light" : "transparent_dark";
+    }
+
+    function syncTheme() {
+      if (!script) return;
+      const value = theme();
+      script.dataset.theme = value;
+      const frame = mount.querySelector("iframe.giscus-frame");
+      if (!ready || !frame || frameTheme === value) return;
+      frame.contentWindow.postMessage({ giscus: { setConfig: { theme: value } } }, origin);
+      frameTheme = value;
+    }
+
+    function showFallback() {
+      clearTimeout(timeout);
+      loading.hidden = true;
+      status.textContent = `暂时无法加载${name}。`;
+      status.hidden = false;
+      count.hidden = true;
+    }
+
+    function revealFrame() {
+      clearTimeout(timeout);
+      mount.inert = false;
+      loading.hidden = true;
+      status.hidden = true;
+      count.hidden = !count.textContent;
+      syncTheme();
+    }
+
     dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
-    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => {
+      document.documentElement.classList.remove("dialog-open");
+      trigger.focus({ preventScroll: true });
+    });
+    // A drag from inside the text onto the backdrop should not dismiss the dialog.
+    const outside = (event) => {
+      const rect = dialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    };
+    let pressedBackdrop = false;
+    dialog.addEventListener("pointerdown", (event) => { pressedBackdrop = event.target === dialog && outside(event); });
+    dialog.addEventListener("click", (event) => {
+      if (pressedBackdrop && event.target === dialog && outside(event)) dialog.close();
+      pressedBackdrop = false;
+    });
+
+    trigger.addEventListener("click", () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      document.documentElement.classList.add("dialog-open");
+      dialog.querySelector(".dialog-body").scrollTop = 0;
+      if (script) return;
+      loading.hidden = false;
+      status.hidden = true;
+      count.hidden = true;
+      script = document.createElement("script");
+      script.src = `${origin}/client.js`;
+      script.crossOrigin = "anonymous";
+      script.async = true;
+      Object.assign(script.dataset, {
+        repo: "zlhmax/zlhmax.github.io",
+        repoId: "R_kgDOUk_7KA",
+        category: "Comments",
+        categoryId: "DIC_kwDOUk_7KM4DOTiX",
+        mapping: "pathname",
+        strict: guestbook ? "1" : "0",
+        reactionsEnabled: "1",
+        emitMetadata: "0",
+        inputPosition: "bottom",
+        theme: theme(),
+        lang: "zh-CN",
+      });
+      script.addEventListener("error", () => {
+        script.remove();
+        script = undefined;
+        showFallback();
+      }, { once: true });
+      timeout = setTimeout(showFallback, 12000);
+      dialog.append(script);
+    });
+
+    mount.addEventListener("load", (event) => {
+      if (!event.target.matches("iframe.giscus-frame")) return;
+      event.target.title = guestbook ? "留言板" : "评论区";
+      loadedFrame = event.target;
+      frameTheme = undefined;
+      if (ready) revealFrame();
+    }, true);
+    window.addEventListener("message", (event) => {
+      if (event.origin !== origin) return;
+      const frame = mount.querySelector("iframe.giscus-frame");
+      if (!frame || event.source !== frame.contentWindow) return;
+      const total = event.data?.giscus?.discussion?.totalCommentCount;
+      if (Number.isSafeInteger(total) && total >= 0) {
+        count.textContent = `${total} 条${name}`;
+        if (ready && frame === loadedFrame) count.hidden = false;
+      }
+      const height = event.data?.giscus?.resizeHeight;
+      if (!Number.isFinite(height) || height <= 0) return;
+      ready = true;
+      if (frame === loadedFrame) revealFrame();
+    });
+    new MutationObserver(syncTheme).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+
+    if (new URLSearchParams(location.search).has("giscus")) trigger.click();
   })();
 </script>

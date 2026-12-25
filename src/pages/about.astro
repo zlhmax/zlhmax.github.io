@@ -27,5 +27,5 @@ const posts = await getPosts();
     <RecentPosts posts={posts.slice(0, 5)} />
   </Fragment>
 
-  <CommentsDialog slot="dialogs" />
+  <CommentsDialog slot="dialogs" label="GUESTBOOK" guestbook />
 </ReadingLayout>
