@@ -1,18 +1,18 @@
-/* 本站定制：SVG 字标尺寸微调（lhzhang）、导航间距、About 头像、首页列表排版等 */
+/* 本站定制：SVG 字标尺寸微调（lhZhang）、导航间距、About 头像、首页列表排版等 */
 
-/* 字标是 SVG（viewBox 0 0 7245 1932，宽高比 3.75）：把 --mark-width 由 31.25vw 微调为 29.4vw，
+/* 字标是 SVG（viewBox 0 0 7446 1932，宽高比 3.854）：把 --mark-width 由 31.25vw 微调为 29.4vw，
    使字标 x-height 与原参考站 textmax 字标一致（1440 视口：宽约 305px、高约 81px、x-height≈47px） */
 @media (min-width: 961px) {
   .reading-index {
     /* 字标再缩到 0.618 倍：29.4vw × 0.618 = 18.17vw（上限 448 × 0.618 ≈ 277px）
        1440 视口下字标约 188×50px（x-height ≈ 29px） */
-    --mark-width: min(18.17vw, 277px);
+    --mark-width: min(18.67vw, 285px);
   }
 }
 @media (max-width: 960px) {
   .reading-index {
     /* 手机端同步 ×0.618：57vw → 35.2vw，上限 332 → 205px */
-    --mark-width: min(35.2vw, 205px);
+    --mark-width: min(36.17vw, 211px);
   }
 }
 
