@@ -745,7 +745,11 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.tag-widget .tag__count { color: inherit; }
+.tag-widget .tag__count {
+  color: inherit;
+  /* 数字字体同 About 页 Expertise（Source Sans 3）；字号保持标签原值 12.672px */
+  font-family: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
 
 .tag-widget a.tag { transition: color .15s ease, border-color .15s ease; }
 .tag-widget a.tag:hover, .tag-widget a.tag:focus-visible { color: var(--accent); border-color: var(--accent); }
