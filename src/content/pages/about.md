@@ -11,7 +11,7 @@ links:
 
 下班以后是另一套：带着相机出门，把路上看到的光、颜色和天气记下来；坐下来写东西，关于 AutoCAD、Markdown、建站和 AI 工具，以及一些不必有结论的日常。
 
-这个站就是这两半的合集：**Itinerary** 是七组旅行照片，**Journal** 是11篇长短不一的文章。它是 Astro 生成的静态页面，挂在 GitHub Pages 上，没有服务器、没有数据库。
+这个站就是这两半的合集：**Itinerary** 是七组旅行照片，**Journal** 是12篇长短不一的文章。它是 Astro 生成的静态页面，挂在 GitHub Pages 上，没有服务器、没有数据库。
 
 ![秋天的白桦林与山坡](/images/about/autumn-forest.webp)
 
