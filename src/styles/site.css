@@ -352,6 +352,9 @@
   margin-inline: 0;
 }
 .note-detail .note-body p:has(> img) > em { text-align: center; }
+/* Alma 文章：竖版手机截图限宽 300px，横版 Remote Screen 仍通栏 */
+.note-detail .note-body img[src*="/images/blog/alma/ios-agents"],
+.note-detail .note-body img[src*="/images/blog/alma/ios-agent-ask"] { max-inline-size: 300px; }
 .note-detail .note-body p > img + em {
   display: block;
   margin-block-start: 8px;
