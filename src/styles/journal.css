@@ -300,7 +300,7 @@ svg.brand-wordmark { display: block; width: calc(var(--mark-width) * var(--mark-
   .reading-index::after { content: ""; flex: 1; border-top: var(--reading-rule); }
   /* Keep the original home link and both independently tinted SVG halves. */
   .reading-index.is-pinned .index-title a {
-    --length: calc(var(--mark-width) * var(--mark-scale) * .46);
+    --length: calc(var(--mark-width) * var(--mark-scale) * .68);
     --inset: calc(var(--head) * .25);
     --travel: calc(-1 * (var(--length) + var(--inset)));
     position: fixed;
