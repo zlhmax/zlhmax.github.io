@@ -855,3 +855,52 @@ svg.brand-wordmark { overflow: visible; }
 @media (max-width: 640px) {
   .tag-group h2 { font-size: 25px; }
 }
+
+
+  /* 文章底部可折叠评论区（照参考站 article-comments）：仅作用于带 comments-panel 的评论区，About 的弹窗按钮不变 */
+  .article-comments:has(.comments-panel) {
+    color: var(--muted);
+    font-size: .9375rem;
+    line-height: 1.6;
+  }
+  .article-comments:has(.comments-panel) button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .article-comments:has(.comments-panel) .comments-open {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: inherit;
+    font-size: .9375rem;
+    font-weight: 550;
+    letter-spacing: .04em;
+    cursor: pointer;
+  }
+  .article-comments:has(.comments-panel) .comments-open svg { width: 20px; height: 20px; }
+  .article-comments:has(.comments-panel) .comments-open::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin: 0 3px 3px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .article-comments:has(.comments-panel) .comments-open[aria-expanded="true"]::after { transform: translateY(3px) rotate(225deg); }
+  .article-comments:has(.comments-panel) .comments-open:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--ink); }
+  .article-comments .comments-count { font-weight: 400; letter-spacing: normal; font-variant-numeric: tabular-nums; }
+  .article-comments .comments-panel { position: relative; margin-top: 16px; }
+  .article-comments .comments-loading { margin: 0; padding-block: 10px; color: var(--muted); }
+  .article-comments .comments-status { color: var(--muted); }
+  .article-comments .comments-retry { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+  /* Keep the frame at its final width while waiting for the first height message. */
+  .comments-panel .giscus[inert] {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .comments-panel iframe { display: block; width: 100%; border: 0; }

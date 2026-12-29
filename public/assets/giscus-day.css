@@ -1,0 +1,18 @@
+@import url("./giscus.css");
+
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --sheet: #fff;
+  --soft: #f5f5f5;
+  --inset: #fafafa;
+  --ink: #151515;
+  --muted: #666;
+  --line: #dfdfdf;
+  --accent: #505050;
+  --accent-ink: #fff;
+  --hover: #eaeaea;
+  --danger: #a02f2a;
+  --success: #256445;
+  --attention: #805413;
+}

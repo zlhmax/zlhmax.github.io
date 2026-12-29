@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import ArticleComments from "../../components/ArticleComments.astro";
 import ReadingLayout from "../../layouts/ReadingLayout.astro";
 import RecentPosts from "../../components/RecentPosts.astro";
 import TripGallery from "../../components/TripGallery.astro";
@@ -41,6 +42,10 @@ const arrow = "m4 12 8-8M5 4h7v7";
     {d.gallery.length > 0 && <TripGallery items={d.gallery} label={`${label} photographs`} />}
 
     <div class="note-body"><Content /></div>
+
+    <footer class="article-footer">
+      <ArticleComments />
+    </footer>
   </article>
 
   <Fragment slot="side">

@@ -1,0 +1,169 @@
+html, body { background: var(--paper); }
+
+/* The host shows its loading message until the iframe reports a positive height. */
+main > .gsc-loading { display: none; }
+
+/* The host already labels the discussion. Keep just the thread and editor. */
+main :is(.gsc-left-header, .gsc-right-header, .gsc-reactions, .gsc-comment-reactions,
+  .gsc-comment-replies-count, .gsc-replies-count, .gsc-comment-box-tabs,
+  .gsc-comment-box-textarea-extras, .gsc-comment-box .MarkdownToolbar),
+main a[href="https://github.com/zlhmax/zlhmax.github.io" i],
+main a[href^="https://github.com/zlhmax/zlhmax.github.io/" i] { display: none !important; }
+
+main {
+  --color-fg-default: var(--ink);
+  --color-fg-muted: var(--muted);
+  --color-fg-subtle: var(--muted);
+  --color-canvas-default: var(--paper);
+  --color-canvas-overlay: var(--sheet);
+  --color-canvas-inset: var(--inset);
+  --color-canvas-subtle: var(--soft);
+  --color-border-default: var(--line);
+  --color-border-muted: color-mix(in srgb, var(--line) 60%, var(--paper));
+  --color-neutral-muted: var(--soft);
+  --color-accent-fg: var(--accent);
+  --color-accent-emphasis: var(--accent);
+  --color-accent-muted: color-mix(in srgb, var(--accent) 50%, transparent);
+  --color-accent-subtle: color-mix(in srgb, var(--accent) 16%, var(--sheet));
+  --color-success-fg: var(--success);
+  --color-attention-fg: var(--attention);
+  --color-attention-muted: color-mix(in srgb, var(--attention) 44%, transparent);
+  --color-attention-subtle: color-mix(in srgb, var(--attention) 14%, var(--sheet));
+  --color-danger-fg: var(--danger);
+  --color-danger-muted: color-mix(in srgb, var(--danger) 44%, transparent);
+  --color-danger-subtle: color-mix(in srgb, var(--danger) 14%, var(--sheet));
+  --color-btn-text: var(--ink);
+  --color-btn-bg: var(--soft);
+  --color-btn-border: var(--line);
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-hover-bg: var(--hover);
+  --color-btn-hover-border: var(--line);
+  --color-btn-active-bg: var(--hover);
+  --color-btn-active-border: var(--line);
+  --color-btn-selected-bg: var(--hover);
+  --color-btn-primary-text: var(--accent-ink);
+  --color-btn-primary-bg: var(--accent);
+  --color-btn-primary-border: var(--accent);
+  --color-btn-primary-shadow: var(--color-btn-shadow);
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: color-mix(in srgb, var(--accent) 85%, var(--ink));
+  --color-btn-primary-hover-border: var(--color-btn-primary-hover-bg);
+  --color-btn-primary-selected-bg: var(--accent);
+  --color-btn-primary-selected-shadow: var(--color-btn-shadow);
+  --color-btn-primary-disabled-text: var(--muted);
+  --color-btn-primary-disabled-bg: var(--inset);
+  --color-btn-primary-disabled-border: var(--color-border-muted);
+  --color-action-list-item-default-hover-bg: var(--hover);
+  --color-segmented-control-bg: var(--sheet);
+  --color-segmented-control-button-bg: var(--soft);
+  --color-segmented-control-button-selected-border: var(--line);
+  --color-social-reaction-bg-hover: var(--hover);
+  --color-social-reaction-bg-reacted-hover: var(--color-accent-subtle);
+  --color-prettylights-syntax-comment: var(--muted);
+  --color-prettylights-syntax-keyword: var(--accent);
+  --color-prettylights-syntax-constant: var(--accent);
+  --color-prettylights-syntax-string: var(--success);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Leave room for focus outlines at the edges of the iframe. */
+.gsc-main { padding: 4px; }
+main :is(.btn, button, textarea) {
+  font-family: inherit;
+  font-weight: 400;
+}
+
+/* Each thread has one divider, with a single vertical rule for its replies. */
+main :is(.gsc-comment, .gsc-comment-header, .gsc-comment-content, .gsc-reply,
+  .gsc-comment-box-main, .gsc-comment-box-write, .gsc-comment-box-bottom,
+  .gsc-reply-box, :where(.gsc-comment) .Box, :where(.gsc-comment) .Box-row) {
+  min-width: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+main .gsc-comments { gap: 0 !important; }
+main :is(.gsc-comment-list, .gsc-comments) > .gsc-comment {
+  padding-block: 1.35rem !important;
+  border-bottom: 1px solid var(--color-border-muted) !important;
+}
+main :is(.gsc-comment-list, .gsc-comments) > .gsc-comment:first-child { padding-top: 0 !important; }
+main .gsc-comment-header { padding-inline-start: 0 !important; }
+main .gsc-comment-header time { color: var(--muted); word-spacing: -.32em; }
+main .gsc-replies {
+  border-inline-start: 1px solid var(--line) !important;
+  padding-inline-start: clamp(10px, 3vw, 24px);
+  background: transparent !important;
+}
+main .gsc-comment-content {
+  padding-inline: 0 !important;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+main .gsc-comment-content a:not(.btn) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+main .gsc-comment-content pre { max-width: 100%; overflow-x: auto; }
+main .gsc-comment-content img { max-width: 100%; }
+
+/* The writing area and its controls share one border, including on focus. */
+main :is(.gsc-comment-box, .gsc-reply-box:has(> textarea)) {
+  border: 1px solid var(--line) !important;
+  border-radius: .375rem !important;
+  background: var(--inset) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+main .gsc-comment-box:not(.gsc-comment-box-is-reply) { margin-top: 1.5rem !important; }
+main :is(.gsc-comment-box, .gsc-reply-box:has(> textarea)):focus-within { border-color: var(--muted) !important; }
+main .gsc-comment-box-main { margin: 0 !important; }
+main .gsc-comment-box :is(textarea, [contenteditable="true"]),
+main .gsc-reply-box > textarea {
+  padding: 1rem;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--ink);
+  font-size: max(16px, 1rem);
+  line-height: 1.65;
+}
+main textarea::placeholder { color: var(--muted); opacity: 1; }
+main .gsc-comment-box textarea:disabled {
+  height: 8rem !important;
+  padding: calc((8rem - 1.5em) / 2) 1rem !important;
+  line-height: 1.5;
+  text-align: center;
+  resize: none;
+}
+main .gsc-comment-box-bottom {
+  margin: 0 !important;
+  padding: .5rem !important;
+  background: var(--soft) !important;
+  border-radius: 0 0 .3125rem .3125rem !important;
+}
+main .gsc-comment-box-buttons .btn {
+  min-height: 38px;
+  border-width: 1px;
+  border-radius: .3125rem !important;
+}
+main :is(a, button, input, [tabindex]):not(textarea, [contenteditable="true"]):focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  main :is(.gsc-comment-box, .gsc-reply-box:has(> textarea)):focus-within { border-color: Highlight !important; }
+}
+
+@media (max-width: 480px) {
+  main :is(.gsc-comment-box-bottom, .gsc-comment-box-buttons) { flex-wrap: wrap; gap: 8px; }
+  main .gsc-comment-box-buttons .btn { min-height: 44px; white-space: normal; }
+  main .gsc-replies { margin-inline-start: 0; }
+}
